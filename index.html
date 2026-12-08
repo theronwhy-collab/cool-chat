@@ -1,0 +1,3517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>The Idiots Chat</title>
+<style>
+
+    /* =====================================================================
+       BASE RESET & RETRO iOS THEME TOKENS
+       ===================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+
+    :root {
+      --bubble-top: #d7ff7b;
+      --bubble-mid: #8ee324;
+      --bubble-bot: #62b810;
+      --bubble-border: #427a08;
+
+      --recv-top: #ffffff;
+      --recv-mid: #e6e9ef;
+      --recv-bot: #cdd3de;
+      --recv-border: #8a94a6;
+
+      --chat-bg-top: #f7f8ef;
+      --chat-bg-bot: #eaeee0;
+      --chat-text: #111827;
+
+      --settings-bg: #c6cdd6;
+      --settings-card: #ffffff;
+      --settings-surface: #eef2f6;
+      --settings-border: #98a2b3;
+      --settings-text: #111827;
+      --settings-muted: #4b5563;
+    }
+
+    body[data-theme="dark-retro"] {
+      --chat-bg-top: #182030;
+      --chat-bg-bot: #0f1522;
+      --chat-text: #f8fafc;
+
+      --settings-bg: #111827;
+      --settings-card: #1e293b;
+      --settings-surface: #0f172a;
+      --settings-border: #334155;
+      --settings-text: #f8fafc;
+      --settings-muted: #94a3b8;
+    }
+
+    body[data-theme="cobalt-grid"] {
+      --chat-bg-top: #1e3a68;
+      --chat-bg-bot: #132647;
+      --chat-text: #ffffff;
+
+      --settings-bg: #1b3661;
+      --settings-card: #f8fafc;
+      --settings-surface: #e2e8f0;
+      --settings-border: #64748b;
+      --settings-text: #0f172a;
+      --settings-muted: #334155;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #cbd2dc;
+    }
+
+    /* =====================================================================
+       SHARED GLOSSY RETRO iOS BUTTON & PILL STYLES
+       ===================================================================== */
+    .glossy-blue-btn {
+      border: 1px solid #183766;
+      background: linear-gradient(
+        to bottom,
+        #7eb0f2 0%,
+        #3f73bd 50%,
+        #224c8a 52%,
+        #183a6e 100%
+      );
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.72),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.28),
+        0 3px 6px rgba(15, 23, 42, 0.25);
+      color: #ffffff;
+      font-weight: 800;
+      text-shadow: 0 -1px 1px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+
+    .glossy-blue-btn:hover {
+      filter: brightness(1.05);
+    }
+
+    .glossy-blue-btn:active {
+      transform: scale(0.97);
+      filter: brightness(0.94);
+    }
+
+    .glossy-silver-btn {
+      border: 1px solid #7c8696;
+      background: linear-gradient(
+        to bottom,
+        #ffffff 0%,
+        #e5e9f0 50%,
+        #cfd5df 52%,
+        #bcc3d0 100%
+      );
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.95),
+        0 2px 5px rgba(15, 23, 42, 0.16);
+      color: #0f172a;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+
+    .glossy-silver-btn:hover {
+      filter: brightness(1.03);
+    }
+
+    .glossy-silver-btn:active {
+      transform: scale(0.97);
+    }
+
+    .glossy-red-btn {
+      border: 1px solid #7f1d1d;
+      background: linear-gradient(
+        to bottom,
+        #f87171 0%,
+        #dc2626 50%,
+        #b91c1c 52%,
+        #991b1b 100%
+      );
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.55),
+        0 2px 5px rgba(127, 29, 29, 0.28);
+      color: #ffffff;
+      font-weight: 800;
+      text-shadow: 0 -1px 1px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+
+    .glossy-red-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* =====================================================================
+       SCREENS
+       ===================================================================== */
+    .screen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* =====================================================================
+       1. AUTH SCREEN (LOG IN & SIGN UP)
+       ===================================================================== */
+    .auth-screen {
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background:
+        radial-gradient(circle at top, rgba(147, 197, 253, 0.45), transparent 60%),
+        linear-gradient(to bottom, #4b7ec4 0%, #234c87 55%, #16335e 100%);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(to bottom, #ffffff 0%, #f1f5f9 100%);
+      border: 1px solid #94a3b8;
+      border-radius: 20px;
+      padding: 20px 18px;
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.95),
+        0 14px 32px rgba(10, 22, 44, 0.42);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      color: #0f172a;
+    }
+
+    .auth-title-bar {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 4px;
+      border-radius: 14px;
+      background: #dbe2ec;
+      border: 1px solid #9aa5b6;
+    }
+
+    .auth-tab {
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      border-color: #183766;
+      background: linear-gradient(
+        to bottom,
+        #7eb0f2 0%,
+        #3f73bd 50%,
+        #224c8a 52%,
+        #183a6e 100%
+      );
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.72),
+        0 2px 5px rgba(15, 23, 42, 0.25);
+      color: #ffffff;
+      text-shadow: 0 -1px 1px rgba(0, 0, 0, 0.5);
+    }
+
+    .auth-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .auth-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+      padding-left: 2px;
+    }
+
+    .auth-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid #8a94a6;
+      background: #ffffff;
+      box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.12);
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      outline: none;
+    }
+
+    .auth-input:focus {
+      border-color: #2563eb;
+      box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.12), 0 0 0 3px rgba(37, 99, 235, 0.2);
+    }
+
+    .auth-error {
+      min-height: 18px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #dc2626;
+      text-align: center;
+    }
+
+    .auth-submit-btn {
+      width: 100%;
+      height: 42px;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+
+    .auth-hint {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      text-align: center;
+    }
+
+    /* =====================================================================
+       2. MAIN CHAT SCREEN
+       ===================================================================== */
+    .chat-screen {
+      background:
+        radial-gradient(circle at top right, rgba(255, 255, 255, 0.45), transparent 55%),
+        linear-gradient(to bottom, var(--chat-bg-top) 0%, var(--chat-bg-bot) 100%);
+      color: var(--chat-text);
+    }
+
+    .top-header {
+      position: relative;
+      height: 58px;
+      padding: 0 12px;
+      background: linear-gradient(
+        to bottom,
+        #6d9ed9 0%,
+        #3265ab 50%,
+        #1f4782 52%,
+        #163563 100%
+      );
+      border-bottom: 1px solid #10274a;
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.58),
+        0 3px 8px rgba(0, 0, 0, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      z-index: 25;
+    }
+
+    .flower-settings-btn {
+      position: absolute;
+      left: 10px;
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.32) 0%,
+        rgba(255, 255, 255, 0.06) 52%,
+        rgba(0, 0, 0, 0.14) 100%
+      );
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .flower-settings-btn:active {
+      transform: scale(0.94);
+    }
+
+    .header-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 -1px 1px rgba(0, 0, 0, 0.55);
+      max-width: calc(100% - 140px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .logout-pill-btn {
+      position: absolute;
+      right: 10px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 9999px;
+      font-size: 12px;
+    }
+
+    /* Chat Viewport & Scroll Area */
+    .chat-viewport {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .messages-feed {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow-y: auto;
+      padding: 14px 12px 22px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .messages-feed.compact {
+      gap: 6px;
+      padding: 10px 12px 16px 12px;
+    }
+
+    /* Centered grey system lines in the middle of the chat feed (never bubbles) */
+    .system-update-line {
+      align-self: center;
+      max-width: 92%;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #6b7280;
+      padding: 2px 8px;
+      user-select: none;
+    }
+
+    body[data-theme="dark-retro"] .system-update-line,
+    body[data-theme="cobalt-grid"] .system-update-line {
+      color: #cbd5e1;
+    }
+
+    /* Message Rows & Tail-Free Glossy Gel Bubbles */
+    .message-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 84%;
+      gap: 3px;
+    }
+
+    .message-row.sent {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    .message-row.received {
+      align-self: flex-start;
+      align-items: flex-start;
+    }
+
+    .message-meta {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      padding: 0 4px;
+    }
+
+    .message-meta.hidden {
+      display: none;
+    }
+
+    body[data-theme="dark-retro"] .message-meta,
+    body[data-theme="cobalt-grid"] .message-meta {
+      color: #cbd5e1;
+    }
+
+    .gel-bubble {
+      position: relative;
+      padding: 10px 15px;
+      border-radius: 15px;
+      overflow: hidden;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      box-shadow:
+        0 4px 10px rgba(15, 23, 42, 0.18),
+        inset 0 1px 1px rgba(255, 255, 255, 0.86);
+    }
+
+    /* Top glossy highlight band on every bubble */
+    .gel-bubble::before {
+      content: "";
+      position: absolute;
+      top: 1px;
+      left: 3px;
+      right: 3px;
+      height: 12px;
+      border-radius: 12px 12px 15px 15px;
+      background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.82) 0%,
+        rgba(255, 255, 255, 0.14) 100%
+      );
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .message-row.sent .gel-bubble {
+      background: linear-gradient(
+        to bottom,
+        var(--bubble-top) 0%,
+        var(--bubble-mid) 52%,
+        var(--bubble-bot) 100%
+      );
+      border: 1px solid var(--bubble-border);
+      color: #111827;
+    }
+
+    .message-row.received .gel-bubble {
+      background: linear-gradient(
+        to bottom,
+        var(--recv-top) 0%,
+        var(--recv-mid) 52%,
+        var(--recv-bot) 100%
+      );
+      border: 1px solid var(--recv-border);
+      color: #111827;
+    }
+
+    .bubble-text {
+      position: relative;
+      z-index: 2;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.38;
+      color: inherit;
+    }
+
+    .bubble-img,
+    .bubble-video,
+    .bubble-audio {
+      position: relative;
+      z-index: 2;
+      display: block;
+      max-width: 235px;
+      max-height: 210px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 0, 0, 0.22);
+    }
+
+    .bubble-audio {
+      width: 230px;
+      max-width: 100%;
+    }
+
+    .bubble-file {
+      position: relative;
+      z-index: 2;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .sticker-stamp {
+      position: relative;
+      z-index: 2;
+      font-size: 46px;
+      line-height: 1.1;
+      user-select: none;
+    }
+
+    .spoiler-box {
+      position: relative;
+      z-index: 2;
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: repeating-linear-gradient(
+        45deg,
+        #1f2937,
+        #1f2937 8px,
+        #374151 8px,
+        #374151 16px
+      );
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .spoiler-box.revealed {
+      background: rgba(255, 255, 255, 0.72);
+      color: #111827;
+    }
+
+    /* Uncapped Spam Poll */
+    .poll-card {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 210px;
+    }
+
+    .poll-q {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .poll-vote-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    /* Shared Public Canvas Bubble Card */
+    .public-canvas-card {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      width: 248px;
+      max-width: 100%;
+    }
+
+    .public-canvas-surface {
+      width: 100%;
+      height: 148px;
+      border-radius: 10px;
+      border: 1px solid #64748b;
+      background: #ffffff;
+      cursor: crosshair;
+      touch-action: none;
+      display: block;
+    }
+
+    .canvas-controls-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 7px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(15, 23, 42, 0.22);
+      color: #0f172a;
+    }
+
+    .tool-strip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .mini-wheel-canvas {
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      cursor: crosshair;
+      touch-action: none;
+      border: 1.5px solid #0f172a;
+      flex-shrink: 0;
+    }
+
+    .tool-chip-btn {
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .tool-chip-btn.active-mode {
+      box-shadow: 0 0 0 2px #facc15, inset 0 1px 1px rgba(255, 255, 255, 0.7);
+    }
+
+    .size-slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .size-slider-wrap input[type="range"] {
+      flex: 1;
+      cursor: pointer;
+    }
+
+    /* =====================================================================
+       PERSISTENT DRAW-ON-CHAT OVERLAY (NO USER CLEAR/WIPE BUTTON)
+       ===================================================================== */
+    .chat-draw-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 16;
+      display: none;
+    }
+
+    .chat-draw-overlay.active {
+      display: block;
+    }
+
+    /* Permanent drawing layer: lives INSIDE the scrolling feed, so drawings scroll with the chat */
+    .chat-draw-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 5;
+      display: block;
+      pointer-events: none;
+    }
+
+    .chat-draw-layer.drawing {
+      pointer-events: auto;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .chat-draw-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      background: linear-gradient(to bottom, #3b69ad 0%, #1d3c6e 100%);
+      border-bottom: 1px solid #0f2547;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), 0 3px 8px rgba(0, 0, 0, 0.25);
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+        /* =====================================================================
+       '+' POPUP MENU & 'FUN' DROPDOWN
+       ===================================================================== */
+    .plus-popup-menu {
+      position: fixed;
+      left: 10px;
+      bottom: 64px;
+      width: min(272px, calc(100vw - 20px));
+      padding: 8px;
+      border-radius: 16px;
+      border: 1px solid #163361;
+      background: linear-gradient(to bottom, #5b8cd1 0%, #275394 55%, #193b6e 100%);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.58),
+        0 10px 24px rgba(0, 0, 0, 0.36);
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 30;
+    }
+
+    .plus-popup-menu.open {
+      display: flex;
+    }
+
+    .plus-item-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 11px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+    }
+
+    .fun-dropdown-list {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      padding: 6px;
+      border-radius: 12px;
+      background: rgba(10, 25, 50, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .fun-dropdown-list.open {
+      display: flex;
+    }
+
+    .fun-option-btn {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    /* =====================================================================
+       BOTTOM INPUT BAR
+       ===================================================================== */
+    .bottom-bar {
+      min-height: 56px;
+      padding: 8px 10px;
+      background: linear-gradient(
+        to bottom,
+        #eef1f6 0%,
+        #cfd5df 50%,
+        #b6becb 52%,
+        #a3acb9 100%
+      );
+      border-top: 1px solid #757f90;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.92);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 25;
+    }
+
+    .round-glossy-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 9999px;
+      font-size: 21px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .round-glossy-btn.recording {
+      border-color: #7f1d1d;
+      background: linear-gradient(to bottom, #f87171 0%, #dc2626 50%, #991b1b 100%);
+    }
+
+.voice-note {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 200px;
+    }
+
+    .voice-play-btn {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 9999px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .voice-track {
+      flex: 1;
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+    }
+
+    .voice-fill {
+      height: 100%;
+      width: 0;
+      border-radius: 9999px;
+      background: #ffffff;
+    }
+
+    .voice-time {
+      min-width: 64px;
+      text-align: right;
+      font-size: 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @keyframes recPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.65); }
+      50% { box-shadow: 0 0 0 7px rgba(220, 38, 38, 0); }
+    }
+
+    .round-glossy-btn.recording {
+      animation: recPulse 1s ease-in-out infinite;
+    }
+
+    .msg-input-field {
+      flex: 1;
+      min-width: 0;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 9999px;
+      border: 1px solid #848e9f;
+      background: #ffffff;
+      box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.16);
+      font-size: 14px;
+      font-weight: 600;
+      color: #0f172a;
+      outline: none;
+    }
+
+    .send-glossy-btn {
+      height: 36px;
+      padding: 0 15px;
+      border-radius: 9999px;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
+       MODAL SHEET FOR STICKERS, SPOILERS, POLLS & SOUNDBOARD
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 45;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: linear-gradient(to bottom, #ffffff 0%, #f1f5f9 100%);
+      border: 1px solid #64748b;
+      border-radius: 18px;
+      padding: 15px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      color: #0f172a;
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-heading {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .modal-close-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      font-size: 13px;
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid #94a3b8;
+      background: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      color: #0f172a;
+      outline: none;
+    }
+
+    .modal-btn-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .modal-action-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    .sticker-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .sticker-btn {
+      padding: 8px;
+      border-radius: 12px;
+      font-size: 28px;
+    }
+
+        /* =====================================================================
+       3. SETTINGS SCREEN
+       ===================================================================== */
+    .settings-screen {
+      background-color: var(--settings-bg);
+      color: var(--settings-text);
+      overflow-y: auto;
+      padding: 18px 16px 42px 16px;
+      align-items: center;
+    }
+
+    .back-to-chat-btn {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 9999px;
+      font-size: 13px;
+      z-index: 30;
+    }
+
+    .profile-wrap {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 34px;
+      margin-bottom: 16px;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .avatar-frame {
+      width: 112px;
+      height: 112px;
+      border-radius: 9999px;
+      padding: 4px;
+      background: linear-gradient(to bottom, #ffffff 0%, #b9c2cf 100%);
+      border: 2px solid #5c687a;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-photo {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      object-fit: cover;
+      display: none;
+    }
+
+    .avatar-photo.visible {
+      display: block;
+    }
+
+    .avatar-vibrant {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      text-align: center;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .avatar-vibrant::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 46%;
+      background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.36) 0%,
+        rgba(255, 255, 255, 0.04) 100%
+      );
+      pointer-events: none;
+    }
+
+    .avatar-vibrant-name {
+      position: relative;
+      z-index: 1;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .avatar-vibrant.hidden {
+      display: none;
+    }
+
+    .profile-username-pill {
+      padding: 6px 14px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.12);
+      border: 1px solid rgba(100, 116, 139, 0.45);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    body[data-theme="dark-retro"] .profile-username-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(148, 163, 184, 0.35);
+    }
+
+    .roast-subtext {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--settings-muted);
+    }
+
+    .settings-banner {
+      width: 100%;
+      max-width: 560px;
+      margin-bottom: 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(37, 99, 235, 0.14);
+      border: 1px solid rgba(37, 99, 235, 0.35);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .settings-list {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .settings-box {
+      background: var(--settings-card);
+      border: 1px solid var(--settings-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .settings-label {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .settings-desc {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--settings-muted);
+    }
+
+    .upload-pfp-btn {
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    .wheel-layout {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .main-wheel-canvas {
+      width: 164px;
+      height: 164px;
+      border-radius: 9999px;
+      cursor: crosshair;
+      touch-action: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24), inset 0 0 0 2px rgba(255, 255, 255, 0.65);
+      flex-shrink: 0;
+    }
+
+    .wheel-side {
+      flex: 1;
+      min-width: 175px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wheel-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--settings-muted);
+    }
+
+    .hex-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--settings-surface);
+      border: 1px solid var(--settings-border);
+      font-size: 12px;
+      font-weight: 800;
+      width: fit-content;
+    }
+
+    .hex-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: linear-gradient(to bottom, var(--bubble-top) 0%, var(--bubble-mid) 55%, var(--bubble-bot) 100%);
+      border: 1px solid var(--bubble-border);
+    }
+
+    .preview-bubble-wrap {
+      align-self: flex-end;
+      max-width: 85%;
+    }
+
+    .theme-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .theme-choice {
+      padding: 7px 13px;
+      border-radius: 9999px;
+      font-size: 12px;
+    }
+
+    .theme-choice.active {
+      border-color: #183766;
+      background: linear-gradient(to bottom, #7eb0f2 0%, #3f73bd 50%, #183a6e 100%);
+      color: #ffffff;
+      text-shadow: 0 -1px 1px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Glossy Toggle Switch */
+    .glossy-switch {
+      position: relative;
+      width: 50px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .glossy-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .glossy-switch-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      border: 1px solid #7c8696;
+      background: linear-gradient(to bottom, #cbd5e1 0%, #94a3b8 100%);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .glossy-switch-track::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 2px;
+      top: 2px;
+      border-radius: 9999px;
+      background: linear-gradient(to bottom, #ffffff 0%, #e2e8f0 100%);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s ease;
+    }
+
+    .glossy-switch input:checked + .glossy-switch-track {
+      border-color: #183766;
+      background: linear-gradient(to bottom, #7eb0f2 0%, #2563eb 55%, #1d4ed8 100%);
+    }
+
+    .glossy-switch input:checked + .glossy-switch-track::before {
+      transform: translateX(22px);
+    }
+
+    .action-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .settings-action-btn {
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+  
+/* ===================== GROUP CHAT OVERRIDES ===================== */
+:root { --chat-bg-top: #e6eefb; --chat-bg-bot: #c6d5ee; }
+.chat-screen {
+  background:
+    radial-gradient(circle at 18% 0%, rgba(255,255,255,.85), transparent 55%),
+    linear-gradient(to bottom, var(--chat-bg-top) 0%, var(--chat-bg-bot) 100%);
+}
+.bg-orbs { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.orb {
+  position: absolute; border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.9), rgba(255,255,255,.18) 45%, rgba(110,165,255,.22) 100%);
+  border: 1px solid rgba(255,255,255,.65);
+  animation: floaty 14s ease-in-out infinite;
+}
+@keyframes floaty { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-30px) } }
+.messages-feed { z-index: 1; }
+
+.header-title-wrap { display: flex; flex-direction: column; align-items: center; max-width: calc(100% - 150px); line-height: 1.15; }
+.header-title-wrap .header-title { max-width: 100%; font-size: 17px; }
+.header-sub { font-size: 11px; font-weight: 800; color: #d6e6ff; text-shadow: 0 -1px 1px rgba(0,0,0,.5); }
+
+/* shared sender-colored glossy bubbles with Frutiger tails */
+.message-row.sent .gel-bubble, .message-row.received .gel-bubble {
+  background: linear-gradient(to bottom, var(--bub-top,#d7ff7b) 0%, var(--bub-mid,#8ee324) 52%, var(--bub-bot,#62b810) 100%);
+  border: 1px solid var(--bub-border,#427a08);
+  color: var(--bub-text,#111827);
+  overflow: visible;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+.gel-bubble::after { content: ""; position: absolute; bottom: -1px; width: 14px; height: 13px; background: var(--bub-bot,#62b810); z-index: 0; }
+.message-row.sent .gel-bubble::after { right: -6px; clip-path: polygon(0 0, 100% 100%, 0 100%); }
+.message-row.received .gel-bubble::after { left: -6px; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.message-row.mine-glow .gel-bubble { box-shadow: 0 0 0 3px #facc15, 0 6px 16px rgba(0,0,0,.35); }
+.message-meta { display: flex; align-items: center; gap: 4px; }
+.mini-av { width: 15px; height: 15px; border-radius: 50%; object-fit: cover; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 900; color: #fff; flex-shrink: 0; border: 1px solid rgba(0,0,0,.25); }
+.reply-quote { position: relative; z-index: 2; margin-bottom: 5px; padding: 4px 8px; border-left: 3px solid rgba(0,0,0,.4); background: rgba(255,255,255,.38); color: #111827; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.bomb-badge { font-size: 11px; font-weight: 800; color: #b91c1c; padding: 0 4px; display: none; }
+.bomb-badge.show { display: block; }
+.message-row.bombed { animation: bombA .45s ease-in forwards; }
+@keyframes bombA { 0% { transform: scale(1) } 35% { transform: scale(1.18) rotate(-3deg); filter: brightness(1.6) } 100% { transform: scale(0); opacity: 0; filter: brightness(3) } }
+.boom-p { position: fixed; z-index: 180; pointer-events: none; font-size: 22px; animation: boomP .7s ease-out forwards; }
+@keyframes boomP { to { transform: translate(var(--dx), var(--dy)) scale(.3) rotate(240deg); opacity: 0; } }
+
+.vote-card { align-self: center; width: min(310px, 90%); padding: 10px 12px; border-radius: 16px; background: linear-gradient(to bottom, #ffffff, #e2eaf7); border: 1px solid #8fa3c4; box-shadow: 0 3px 8px rgba(30,60,110,.22), inset 0 1px 1px #fff; color: #0f172a; display: flex; flex-direction: column; gap: 7px; text-align: center; font-weight: 800; font-size: 13px; }
+.vote-bar { height: 10px; border-radius: 9999px; background: #c9d4e6; overflow: hidden; border: 1px solid #8fa3c4; }
+.vote-fill { height: 100%; width: 0; background: linear-gradient(to bottom, #c8f98a, #4fae10); transition: width .25s; }
+.vote-btn { padding: 8px 12px; border-radius: 10px; font-size: 13px; }
+
+.msg-menu-overlay { position: fixed; inset: 0; z-index: 60; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 20px; background: rgba(10,20,45,.38); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.msg-menu-overlay.open { display: flex; }
+.msg-menu-preview { width: 100%; max-height: 30vh; overflow: hidden; pointer-events: none; display: flex; flex-direction: column; }
+.msg-menu-preview .message-row { max-width: 88%; }
+.msg-menu-btns { display: flex; flex-direction: column; gap: 9px; width: min(270px, 90vw); }
+.msg-menu-btn { padding: 13px 16px; border-radius: 15px; font-size: 15px; text-align: left; }
+
+.reply-bar { display: none; align-items: center; gap: 8px; padding: 6px 12px; background: #dfe7f4; border-top: 1px solid #9aa9c3; font-size: 12px; font-weight: 700; color: #1f2a44; flex-shrink: 0; z-index: 25; }
+.reply-bar.open { display: flex; }
+.reply-bar span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game-banner { display: none; padding: 8px 12px; text-align: center; font-weight: 800; font-size: 13px; cursor: pointer; color: #fff; text-shadow: 0 -1px 1px rgba(0,0,0,.4); background: linear-gradient(to bottom, #ffb347, #ff8a00 52%, #e66f00); border-bottom: 1px solid #a24e00; z-index: 24; flex-shrink: 0; }
+.game-banner.open { display: block; }
+
+.plus-popup-menu { max-height: calc(100dvh - 130px); overflow-y: auto; }
+.fun-dropdown-list.open { display: grid; grid-template-columns: 1fr 1fr; }
+.fun-option-btn { font-size: 12px; padding: 9px 8px; }
+
+.toast-wrap { position: fixed; top: 68px; left: 0; right: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+.toast { padding: 10px 16px; border-radius: 9999px; font-weight: 800; font-size: 14px; color: #fff; text-shadow: 0 -1px 1px rgba(0,0,0,.45); background: linear-gradient(to bottom, #6d9ed9, #1f4782); border: 1px solid #10274a; box-shadow: 0 6px 16px rgba(0,0,0,.3), inset 0 1px 1px rgba(255,255,255,.5); animation: toastIn .25s ease, toastOut .4s ease 2.8s forwards; max-width: 90vw; text-align: center; }
+@keyframes toastIn { from { transform: translateY(-14px); opacity: 0 } }
+@keyframes toastOut { to { opacity: 0; transform: translateY(-10px) } }
+
+/* troll effects */
+@keyframes shakeA { 0%,100% { transform: translate(0) } 10% { transform: translate(-16px,6px) rotate(-1.2deg) } 20% { transform: translate(14px,-9px) rotate(1deg) } 30% { transform: translate(-12px,10px) } 40% { transform: translate(12px,-6px) rotate(.8deg) } 50% { transform: translate(-10px,8px) } 60% { transform: translate(9px,-5px) } 70% { transform: translate(-6px,4px) } 80% { transform: translate(5px,-3px) } }
+body.fx-shake { animation: shakeA .8s; }
+body.fx-spin { animation: spinA 1.2s ease-in-out; }
+@keyframes spinA { to { transform: rotate(360deg) } }
+body.fx-flip { transform: rotate(180deg); transition: transform .5s; }
+body.fx-poke { animation: pokeA .6s; }
+@keyframes pokeA { 0%,100% { transform: translateX(0) } 20% { transform: translateX(-18px) scale(.97) } 40% { transform: translateX(14px) } 60% { transform: translateX(-9px) } 80% { transform: translateX(5px) } }
+.flash { position: fixed; inset: 0; background: #fff; z-index: 200; pointer-events: none; animation: flashA 3s forwards; }
+@keyframes flashA { 0%,30% { opacity: 1 } 100% { opacity: 0 } }
+.fall { position: fixed; top: -50px; z-index: 150; pointer-events: none; animation: fallA linear forwards; }
+@keyframes fallA { to { transform: translateY(115vh) rotate(420deg) } }
+
+/* game screen */
+.game-screen { position: fixed; inset: 0; z-index: 70; display: none; flex-direction: column; background: radial-gradient(circle at 20% 0%, rgba(255,255,255,.8), transparent 55%), linear-gradient(to bottom, #e3ecfa, #b6c9ea); color: #0f172a; }
+.game-screen.open { display: flex; }
+.game-top { height: 54px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; background: linear-gradient(to bottom, #6d9ed9 0%, #3265ab 50%, #1f4782 52%, #163563 100%); border-bottom: 1px solid #10274a; box-shadow: inset 0 1px 1px rgba(255,255,255,.58), 0 3px 8px rgba(0,0,0,.24); color: #fff; font-weight: 900; font-size: 17px; text-shadow: 0 -1px 1px rgba(0,0,0,.55); }
+.game-hide-btn { height: 32px; padding: 0 12px; border-radius: 9999px; font-size: 12px; }
+.game-status { padding: 7px 12px; font-weight: 800; font-size: 14px; text-align: center; min-height: 34px; flex-shrink: 0; }
+.game-status.over { color: #fff; background: linear-gradient(to bottom, #6fd13a, #3b9a0e); text-shadow: 0 -1px 1px rgba(0,0,0,.4); }
+.game-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 6px; }
+#gameCanvas { max-width: 100%; max-height: 100%; border-radius: 14px; border: 2px solid #4a6aa5; box-shadow: 0 6px 18px rgba(20,40,90,.35); touch-action: none; background: #fff; }
+.game-controls { min-height: 120px; display: flex; align-items: center; justify-content: space-around; padding: 8px 14px 16px; gap: 10px; flex-wrap: wrap; flex-shrink: 0; }
+.joystick { position: relative; width: 130px; height: 130px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.95), rgba(150,180,225,.65)); border: 2px solid #4a6aa5; box-shadow: inset 0 2px 6px rgba(0,0,0,.2); touch-action: none; }
+.joy-knob { position: absolute; width: 56px; height: 56px; left: 37px; top: 37px; border-radius: 50%; background: linear-gradient(to bottom, #7eb0f2, #3f73bd 50%, #183a6e); border: 1px solid #183766; box-shadow: inset 0 1px 1px rgba(255,255,255,.7), 0 3px 6px rgba(0,0,0,.35); pointer-events: none; }
+.shoot-btn { width: 96px; height: 96px; border-radius: 50%; font-size: 16px; }
+.tet-btn { width: 58px; height: 58px; border-radius: 16px; font-size: 22px; }
+.tet-btn.disabled, .shoot-btn.disabled { opacity: .45; }
+.spectate-note { font-weight: 800; font-size: 14px; color: #1f2a44; }
+.potato-view { display: none; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 12px; text-align: center; font-weight: 800; }
+.potato-view.open { display: flex; }
+.potato-emoji { font-size: 96px; animation: potatoWob .5s ease-in-out infinite alternate; }
+@keyframes potatoWob { from { transform: rotate(-8deg) } to { transform: rotate(8deg) scale(1.06) } }
+.potato-timer { font-size: 38px; font-weight: 900; }
+.potato-input { width: min(260px, 80vw); height: 42px; border-radius: 9999px; border: 1px solid #848e9f; padding: 0 16px; font-size: 16px; font-weight: 800; box-shadow: inset 0 2px 4px rgba(15,23,42,.16); outline: none; }
+.potato-input.bad { animation: pokeA .4s; border-color: #dc2626; }
+.potato-log { font-size: 13px; color: #334155; min-height: 80px; }
+.game-hidden { display: none !important; }
+.settings-screen { z-index: 20; }
+
+[hidden] { display: none !important; }
+/* ---------- bubble styles / fonts ---------- */
+body.bs-flat .gel-bubble { background: var(--bub-mid) !important; box-shadow: none !important; border: none !important; }
+body.bs-flat .gel-bubble::before { display: none !important; }
+body.bs-pixel .gel-bubble { border-radius: 2px !important; border: 3px solid #000 !important; box-shadow: 4px 4px 0 rgba(0,0,0,.45) !important; background: var(--bub-mid) !important; image-rendering: pixelated; }
+body.bs-pixel .gel-bubble::before, body.bs-pixel .gel-bubble::after { display: none !important; }
+body.ft-comic { font-family: "Comic Sans MS", "Comic Neue", cursive, sans-serif; }
+body.ft-mono { font-family: ui-monospace, Menlo, Consolas, monospace; }
+body.ft-serif { font-family: Georgia, "Times New Roman", serif; }
+body.ft-rounded { font-family: "Trebuchet MS", "Varela Round", system-ui, sans-serif; letter-spacing: .2px; }
+body.ft-comic input, body.ft-mono input, body.ft-serif input, body.ft-rounded input, body.ft-comic button, body.ft-mono button, body.ft-serif button, body.ft-rounded button { font-family: inherit; }
+.chat-viewport.custom-bg { background-size: cover; }
+.welcome-pin { padding: 7px 14px; font-size: 13px; background: rgba(255,255,255,.85); color: #1e3a5f; border-bottom: 1px solid rgba(0,0,0,.12); text-align: center; z-index: 3; }
+/* ---------- admin ui ---------- */
+.adm-badge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; border-radius: 9px; background: #ef4444; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+#adminBtn { width: 38px; padding: 0; font-size: 18px; }
+.adm-screen { z-index: 25; align-items: stretch; padding: 12px 12px 40px; }
+.adm-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; max-width: 640px; width: 100%; margin-left: auto; margin-right: auto; }
+.adm-title { font-size: 20px; font-weight: 700; }
+.adm-back { position: static !important; }
+.adm-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 8px; max-width: 640px; width: 100%; margin: 0 auto; flex: none; }
+.adm-tab { white-space: nowrap; padding: 7px 12px; border-radius: 9999px; font-size: 13px; flex: none; }
+.adm-body { display: flex; flex-direction: column; gap: 10px; max-width: 640px; width: 100%; margin: 0 auto; }
+.adm-box { gap: 8px; }
+.adm-row { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.adm-row.wrap { flex-wrap: wrap; justify-content: flex-start; }
+.adm-btn { padding: 7px 11px; border-radius: 10px; font-size: 13px; }
+.adm-chips, .adm-desc, .adm-line { font-size: 12px; opacity: .75; }
+.adm-desc { flex: 1; text-align: right; }
+.adm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.adm-field { display: flex; flex-direction: column; gap: 4px; }
+.adm-flabel { font-size: 12px; opacity: .75; }
+.adm-chk { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; padding: 4px 8px; background: rgba(0,0,0,.06); border-radius: 8px; }
+.adm-warn { background: #fee2e2; color: #991b1b; border-radius: 10px; padding: 10px; font-size: 14px; }
+.adm-confirm { font-size: 15px; line-height: 1.4; }
+.adm-save { position: sticky; bottom: 6px; padding: 12px; font-size: 15px; }
+.log-row { border-radius: 10px; padding: 8px 10px; background: rgba(0,0,0,.05); border-left: 4px solid #94a3b8; }
+.log-row.ok { border-left-color: #22c55e; } .log-row.warn { border-left-color: #eab308; } .log-row.bad { border-left-color: #ef4444; }
+.log-row.admin { background: #fee2e2; color: #7f1d1d; border-left-color: #dc2626; }
+.log-top { font-weight: 600; font-size: 14px; } .log-sub { font-size: 11px; opacity: .75; word-break: break-all; }
+.power-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0 0; }
+.power-info { white-space: pre-line; font-size: 13px; flex: 1; }
+.power-desc { font-size: 11px; opacity: .65; margin: 0 0 2px 24px; }
+.adm-alert-wrap { position: fixed; top: 62px; left: 8px; right: 8px; z-index: 95; display: flex; flex-direction: column; gap: 8px; pointer-events: none; align-items: center; }
+.adm-alert { pointer-events: auto; background: #fff; color: #111; border-radius: 14px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(0,0,0,.35); border: 2px solid #3b82f6; width: 100%; max-width: 420px; }
+.adm-alert-title { font-weight: 700; } .adm-alert-sub { font-size: 12px; opacity: .65; margin-bottom: 6px; }
+.intruder-screen { position: fixed; inset: 0; z-index: 200; background: rgba(120,0,0,.92); display: flex; align-items: center; justify-content: center; padding: 20px; animation: alarm 1s infinite alternate; }
+.intruder-card { background: #fff; color: #111; border-radius: 18px; padding: 20px; max-width: 380px; width: 100%; text-align: center; display: flex; flex-direction: column; gap: 10px; }
+.intruder-icon { font-size: 54px; } .intruder-title { font-size: 20px; font-weight: 800; color: #b91c1c; }
+.intruder-text { white-space: pre-line; font-size: 14px; } .intruder-btns { display: flex; flex-direction: column; gap: 8px; }
+@keyframes alarm { from { background: rgba(120,0,0,.92); } to { background: rgba(200,20,20,.92); } }
+.hold-screen { position: fixed; inset: 0; z-index: 150; background: linear-gradient(180deg,#6d9ed9,#163563); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.hold-card { background: #fff; color: #111; border-radius: 20px; padding: 24px; max-width: 360px; width: 100%; text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.hold-icon { font-size: 54px; animation: wob 1.6s ease-in-out infinite; } .hold-title { font-size: 20px; font-weight: 800; } .hold-text { font-size: 14px; opacity: .8; }
+@keyframes wob { 50% { transform: rotate(14deg) scale(1.1); } }
+.fx-layer { position: fixed; inset: 0; z-index: 85; pointer-events: none; overflow: hidden; }
+/* ---------- chaos visuals ---------- */
+.dusting { animation: dust 0.9s ease-in forwards !important; pointer-events: none; }
+@keyframes dust { 0% { filter: none; opacity: 1; } 60% { filter: grayscale(1) blur(1px); opacity: .6; transform: translateX(10px) scale(1.02); } 100% { filter: grayscale(1) blur(8px); opacity: 0; transform: translate(60px,-30px) scale(1.1); } }
+.dust-p { position: fixed; width: 5px; height: 5px; border-radius: 50%; background: #9ca3af; animation: dustp 1.2s ease-out forwards; }
+@keyframes dustp { to { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
+.chaos-banner { position: absolute; top: 25%; left: 0; right: 0; text-align: center; font-size: 34px; font-weight: 900; color: #fff; text-shadow: 0 3px 10px rgba(0,0,0,.6); animation: pulse .5s infinite alternate; }
+.chaos-banner.red { color: #ff4d4d; } .chaos-banner.gold { color: #ffd166; font-size: 70px; } .chaos-banner.brown { color: #fbbf24; }
+.chaos-banner small { font-size: 16px; }
+@keyframes pulse { to { transform: scale(1.08); } }
+.rg-beam { position: absolute; left: 0; right: 0; height: 26px; top: -30px; background: linear-gradient(180deg, transparent, #fff 40%, #7dd3fc 50%, #fff 60%, transparent); box-shadow: 0 0 40px 18px #38bdf8; animation: sweep 1.9s linear forwards; }
+@keyframes sweep { to { top: 105vh; } }
+.rg-flash { position: absolute; inset: 0; background: #bae6fd; animation: fade .5s forwards; } .rg-flash.white { background: #fff; animation-duration: 1s; }
+@keyframes fade { to { opacity: 0; } }
+.doom-overlay { position: absolute; inset: 0; background: radial-gradient(circle, rgba(255,60,0,.35), rgba(80,0,0,.75)); display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; text-align: center; }
+.doom-title { font-size: 28px; font-weight: 900; } .doom-count { font-size: 140px; font-weight: 900; line-height: 1; text-shadow: 0 0 30px #f00; animation: pulse .5s infinite alternate; } .doom-sub { font-size: 16px; font-weight: 700; }
+.meteor { position: absolute; top: -60px; font-size: 40px; animation: meteor 1.2s linear forwards; }
+@keyframes meteor { to { transform: translate(-40vw, 110vh) rotate(-30deg); } }
+.blackhole { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: #000; box-shadow: 0 0 40px 20px #4c1d95, 0 0 90px 50px #1e1b4b; animation: bh 5.8s ease-in forwards; }
+.blackhole.collapse { animation: bhc .8s ease-in forwards; }
+@keyframes bh { to { width: 180px; height: 180px; margin: -90px; } } @keyframes bhc { to { width: 0; height: 0; margin: 0; opacity: 0; } }
+.sucked { animation: suck 2.8s ease-in forwards !important; }
+@keyframes suck { to { transform: translate(var(--bx), var(--by)) scale(.05) rotate(720deg); opacity: 0; } }
+.bomb-banner { position: absolute; top: 70px; left: 0; right: 0; text-align: center; font-size: 22px; font-weight: 900; color: #fff; background: rgba(200,0,0,.85); padding: 8px; animation: pulse .4s infinite alternate; }
+.has-bomb { position: relative; }
+.live-bomb { position: absolute; right: -6px; top: -10px; font-size: 34px; background: transparent; border: 0; pointer-events: auto; z-index: 90; animation: bombshake .3s infinite alternate; cursor: pointer; }
+@keyframes bombshake { from { transform: rotate(-12deg); } to { transform: rotate(12deg) scale(1.1); } }
+.fx-layer .live-bomb, .has-bomb .live-bomb { pointer-events: auto; }
+.defused { outline: 3px solid #22c55e; border-radius: 12px; }
+.cx-quake { animation: quake .12s infinite; } .cx-quake-big { animation: quake .06s infinite; }
+@keyframes quake { 0% { transform: translate(3px,2px); } 25% { transform: translate(-3px,-2px); } 50% { transform: translate(2px,-3px); } 75% { transform: translate(-2px,3px); } 100% { transform: translate(3px,-1px); } }
+.sheep { position: absolute; left: -80px; animation: sheep 5s linear forwards; }
+@keyframes sheep { 0% { transform: translate(0,0); } 25% { transform: translate(28vw,-24px); } 50% { transform: translate(56vw,0); } 75% { transform: translate(84vw,-24px); } 100% { transform: translate(120vw,0); } }
+.bsod { position: absolute; inset: 0; background: #0078d7; color: #fff; padding: 12vh 8vw; font-size: 18px; display: flex; flex-direction: column; gap: 16px; z-index: 300; }
+.bsod-face { font-size: 90px; } .bsod-small { font-size: 12px; opacity: .85; }
+.bolt { position: fixed; font-size: 60px; animation: fade .9s forwards; filter: drop-shadow(0 0 12px #facc15); }
+.charred { filter: grayscale(1) brightness(.35) !important; animation: quake .15s 6 !important; }
+.ufo { position: fixed; font-size: 60px; animation: ufoin 4.2s ease-in-out forwards; } .ufo-beam { position: fixed; width: 80px; height: 160px; background: linear-gradient(180deg, rgba(190,255,190,.8), transparent); clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%); animation: pulse .4s infinite alternate; }
+@keyframes ufoin { 0% { transform: translateX(-60vw); } 20%, 80% { transform: translateX(0); } 100% { transform: translateX(60vw); } }
+.abducted { animation: abduct 4.2s ease-in-out !important; }
+@keyframes abduct { 0%, 20% { transform: none; opacity: 1; } 55% { transform: translateY(-160px) scale(.2) rotate(360deg); opacity: 0; } 70% { transform: translateY(-160px) scale(.2); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.worm-run { position: absolute; font-size: 160px; left: -200px; bottom: 6vh; animation: wormrun 4.5s linear forwards; }
+@keyframes wormrun { 0% { transform: translate(0, 0) rotate(-30deg); } 100% { transform: translate(130vw, -80vh) rotate(-30deg); } }
+.chomped { animation: chomp 2.5s ease-in-out !important; }
+@keyframes chomp { 0% { transform: none; } 20%, 80% { transform: scale(.15); opacity: .1; } 100% { transform: none; opacity: 1; } }
+.roulette-box { position: absolute; top: 28%; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.85); color: #fff; border-radius: 20px; padding: 18px 28px; text-align: center; border: 3px solid #fbbf24; }
+.roul-title { font-weight: 900; letter-spacing: 1px; } .roul-reel { font-size: 72px; } .roul-pick { font-size: 20px; font-weight: 900; color: #fbbf24; min-height: 26px; }
+.soap { position: absolute; bottom: -100px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.95), rgba(125,211,252,.25) 60%, rgba(255,150,255,.3)); border: 1px solid rgba(255,255,255,.8); animation: soap 7s ease-in forwards; }
+.soap.popped { transform: scale(1.5); opacity: 0; transition: .2s; }
+@keyframes soap { to { transform: translate(40px, -115vh); } }
+.ballpit { position: absolute; inset: 0; pointer-events: none; }
+.cat-walk { position: absolute; bottom: 70px; left: -80px; font-size: 56px; animation: cat 8s linear infinite; }
+@keyframes cat { 0% { transform: translateX(0) scaleX(1); } 49% { transform: translateX(calc(100vw + 80px)) scaleX(1); } 50% { transform: translateX(calc(100vw + 80px)) scaleX(-1); } 99% { transform: translateX(0) scaleX(-1); } 100% { transform: translateX(0) scaleX(1); } }
+.disco-lights { position: absolute; inset: 0; mix-blend-mode: screen; }
+.disco-lights i { position: absolute; top: -20%; width: 40vw; height: 140%; background: linear-gradient(180deg, rgba(255,255,255,.4), transparent 70%); transform-origin: top; animation: beam 2s ease-in-out infinite alternate; }
+.disco-lights i:nth-child(1) { left: 5%; background-color: transparent; --c: #f0f; animation-delay: 0s; } .disco-lights i:nth-child(2) { left: 30%; animation-delay: -.5s; } .disco-lights i:nth-child(3) { left: 55%; animation-delay: -1s; } .disco-lights i:nth-child(4) { left: 75%; animation-delay: -1.5s; }
+@keyframes beam { from { transform: rotate(-25deg); } to { transform: rotate(25deg); } }
+body.cx-disco { animation: hue 2s linear infinite; } @keyframes hue { to { filter: hue-rotate(360deg); } }
+body.cx-giant .gel-bubble { font-size: 1.7em; } body.cx-tiny .gel-bubble { font-size: .6em; }
+body.cx-clown .gel-bubble { animation: clown 1.2s ease-in-out infinite alternate; filter: hue-rotate(40deg) saturate(2); } body.cx-clown::after { content: '🤡'; position: fixed; right: 10px; bottom: 74px; font-size: 44px; z-index: 80; pointer-events: none; animation: clown 1s ease-in-out infinite alternate; }
+@keyframes clown { from { transform: rotate(-2deg); } to { transform: rotate(2deg) scale(1.03); } }
+body.cx-slippery .message-row { animation: slip 2.8s ease-in-out infinite alternate; } body.cx-slippery .message-row:nth-child(even) { animation-delay: -1.4s; }
+@keyframes slip { from { transform: translateX(-30px); } to { transform: translateX(30px); } }
+body.cx-zerog .message-row { animation: zerog 4s ease-in-out infinite alternate; } body.cx-zerog .message-row:nth-child(2n) { animation-delay: -1.3s; animation-duration: 5s; } body.cx-zerog .message-row:nth-child(3n) { animation-delay: -2.2s; }
+@keyframes zerog { from { transform: translate(-10px, -16px) rotate(-5deg); } to { transform: translate(14px, 16px) rotate(6deg); } }
+
+</style>
+</head>
+<body data-theme="retro-light">
+  <!-- AUTH -->
+  <section id="authScreen" class="screen auth-screen active" aria-label="Log In and Sign Up">
+    <div class="auth-card">
+      <div class="auth-title-bar">Retro SMS</div>
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" id="loginTab" role="tab" aria-selected="true">Log In</button>
+        <button type="button" class="auth-tab" id="signupTab" role="tab" aria-selected="false">Sign Up</button>
+      </div>
+      <div class="auth-field">
+        <label class="auth-label" for="usernameInput">Username</label>
+        <input type="text" id="usernameInput" class="auth-input" placeholder="Enter username" maxlength="20" autocomplete="username">
+      </div>
+      <div class="auth-field">
+        <label class="auth-label" for="passwordInput">Password</label>
+        <input type="password" id="passwordInput" class="auth-input" placeholder="Enter password" maxlength="48" autocomplete="current-password">
+      </div>
+      <div class="auth-error" id="authError"></div>
+      <button type="button" class="glossy-blue-btn auth-submit-btn" id="authSubmitBtn">Log In</button>
+      <div class="auth-hint" id="authHint">Connecting...</div>
+    </div>
+  </section>
+
+  <!-- CHAT -->
+  <section id="chatScreen" class="screen chat-screen" aria-label="Main Chat Screen">
+    <header class="top-header">
+      <button type="button" class="flower-settings-btn" id="openSettingsBtn" aria-label="Settings">
+        <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M14 2.5C16.2 2.5 17.8 4.4 17.6 6.5C19.5 5.4 22 6 23.1 7.9C24.2 9.8 23.5 12.2 21.6 13.3C23.5 14.4 24.2 16.8 23.1 18.7C22 20.6 19.5 21.2 17.6 20.1C17.8 22.2 16.2 24.1 14 24.1C11.8 24.1 10.2 22.2 10.4 20.1C8.5 21.2 6 20.6 4.9 18.7C3.8 16.8 4.5 14.4 6.4 13.3C4.5 12.2 3.8 9.8 4.9 7.9C6 6 8.5 5.4 10.4 6.5C10.2 4.4 11.8 2.5 14 2.5Z" fill="#FFFFFF" />
+          <circle cx="14" cy="13.3" r="4.2" fill="#275596" />
+        </svg>
+      </button>
+      <div class="header-title-wrap">
+        <div class="header-title" id="chatHeaderTitle">The group of 1 idiot</div>
+        <div class="header-sub" id="chatHeaderSub">0 online</div>
+      </div>
+      <button type="button" class="glossy-silver-btn logout-pill-btn" id="adminBtn" hidden aria-label="Admin panel">🛡️<span class="adm-badge" id="adminBadge" hidden>0</span></button>
+    </header>
+
+    <div class="welcome-pin" id="welcomePin" hidden></div>
+    <div class="game-banner" id="gameBanner">🎮 Game in progress - tap to join!</div>
+
+    <main class="chat-viewport" id="chatViewport">
+      <div class="bg-orbs" aria-hidden="true">
+        <span class="orb" style="width:90px;height:90px;left:6%;top:12%;animation-delay:0s"></span>
+        <span class="orb" style="width:46px;height:46px;left:78%;top:8%;animation-delay:-4s"></span>
+        <span class="orb" style="width:130px;height:130px;left:62%;top:46%;animation-delay:-7s"></span>
+        <span class="orb" style="width:60px;height:60px;left:14%;top:64%;animation-delay:-2s"></span>
+        <span class="orb" style="width:38px;height:38px;left:44%;top:82%;animation-delay:-9s"></span>
+      </div>
+      <div class="messages-feed" id="messagesFeed"></div>
+
+      <div class="chat-draw-overlay" id="chatDrawOverlay">
+        <div class="chat-draw-bar">
+          <div class="tool-strip">
+            <canvas id="chatDrawWheel" class="mini-wheel-canvas" width="44" height="44" aria-label="Chat draw color wheel"></canvas>
+            <button type="button" class="glossy-blue-btn tool-chip-btn active-mode" id="chatPenBtn">Draw</button>
+            <button type="button" class="glossy-silver-btn tool-chip-btn" id="chatScrollBtn">Scroll</button>
+            <label class="size-slider-wrap"><span>Size</span>
+              <input type="range" id="chatBrushSize" min="2" max="24" value="5" style="width:68px;">
+            </label>
+          </div>
+          <button type="button" class="glossy-silver-btn tool-chip-btn" id="closeChatDrawBtn">Done</button>
+        </div>
+      </div>
+    </main>
+
+    <div class="plus-popup-menu" id="plusPopupMenu" role="menu">
+      <button type="button" class="glossy-silver-btn plus-item-btn" id="menuFileBtn"><span>File</span><span>📎</span></button>
+      <button type="button" class="glossy-silver-btn plus-item-btn" id="menuFunBtn" aria-expanded="false"><span>Fun</span><span id="funArrow">▾</span></button>
+      <div class="fun-dropdown-list" id="funDropdownList">
+        <button type="button" class="glossy-silver-btn fun-option-btn" data-fun="draw">✏️ Draw on chat</button>
+        <button type="button" class="glossy-silver-btn fun-option-btn" data-fun="canvas">🖼️ Shared canvas</button>
+        <button type="button" class="glossy-silver-btn fun-option-btn" data-fun="votegame">🎮 Vote minigame</button>
+        <button type="button" class="glossy-silver-btn fun-option-btn" data-fun="voteclear">🧹 Voteclear</button>
+        <button type="button" class="glossy-silver-btn fun-option-btn" data-fun="shake">📳 Nudge</button>
+        <button type="button" class="glossy-silver-btn fun-option-btn" data-fun="poke">👉 Poke someone</button>
+        <button type="button" class="glossy-silver-btn fun-option-btn" data-fun="flip">🙃 Flip everyone</button>
+        <button type="button" class="glossy-silver-btn fun-option-btn" data-fun="flash">⚡ Flashbang</button>
+        <button type="button" class="glossy-silver-btn fun-option-btn" data-fun="spin">🌀 Spin room</button>
+        <button type="button" class="glossy-silver-btn fun-option-btn" data-fun="rain">🌧️ Emoji rain</button>
+        <button type="button" class="glossy-silver-btn fun-option-btn" data-fun="confetti">🎉 Confetti</button>
+        <button type="button" class="glossy-silver-btn fun-option-btn" data-fun="roll">🎲 Roll dice</button>
+        <button type="button" class="glossy-silver-btn fun-option-btn" data-fun="coin">🪙 Coin flip</button>
+      </div>
+      <button type="button" class="glossy-silver-btn plus-item-btn" id="menuPowersBtn" hidden><span>My powers</span><span>⚡</span></button>
+      <button type="button" class="glossy-silver-btn plus-item-btn" id="menuStickerBtn"><span>Sticker / emoji stamp</span><span>✨</span></button>
+      <button type="button" class="glossy-silver-btn plus-item-btn" id="menuSpoilerBtn"><span>Spoiler / censor cover</span><span>🙈</span></button>
+      <button type="button" class="glossy-silver-btn plus-item-btn" id="menuPollBtn"><span>Mini poll</span><span>📊</span></button>
+    </div>
+
+    <input type="file" id="filePickerInput" accept="image/*,video/*,audio/*,.pdf,.txt,.zip,.doc,.docx" hidden>
+
+    <div class="reply-bar" id="replyBar"><span id="replyText"></span><button type="button" class="glossy-silver-btn tool-chip-btn" id="replyCancelBtn">✕</button></div>
+
+    <footer class="bottom-bar">
+      <button type="button" class="glossy-blue-btn round-glossy-btn" id="plusBtn" aria-label="Open menu">+</button>
+      <button type="button" class="glossy-blue-btn round-glossy-btn" id="micBtn" aria-label="Voice note">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 0 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V20H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 12z"/></svg>
+      </button>
+      <input type="text" id="chatMessageInput" class="msg-input-field" placeholder="Text Message" autocomplete="off" maxlength="500">
+      <button type="button" class="glossy-blue-btn send-glossy-btn" id="sendMessageBtn">Send</button>
+    </footer>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="settingsScreen" class="screen settings-screen" aria-label="Settings Screen">
+    <button type="button" class="glossy-blue-btn back-to-chat-btn" id="backToChatBtn">Back to Chat</button>
+    <section class="profile-wrap">
+      <div class="avatar-frame">
+        <img id="profileAvatarImg" class="avatar-photo" alt="Profile picture">
+        <div id="profileAvatarVibrant" class="avatar-vibrant"><span class="avatar-vibrant-name" id="profileAvatarText"></span></div>
+      </div>
+      <div class="profile-username-pill" id="profileUsernameDisplay"></div>
+      <p class="roast-subtext">Haha i hope you regret choosing a bad username lol sucker😂😂</p>
+    </section>
+    <div class="settings-banner" id="settingsBanner">Your bubble color and profile picture are visible to everyone in the group.</div>
+    <div class="settings-list">
+      <section class="settings-box">
+        <div class="settings-row">
+          <div><div class="settings-label">Profile Picture</div><div class="settings-desc">Everyone can see it next to your messages.</div></div>
+          <label class="glossy-blue-btn upload-pfp-btn" for="pfpUploadInput">Upload PFP</label>
+          <input type="file" id="pfpUploadInput" accept="image/*" hidden>
+        </div>
+      </section>
+      <section class="settings-box">
+        <div class="settings-label">Chat Bubble Color</div>
+        <div class="settings-desc">Everyone sees your messages in this color. Pick a hue &amp; saturation, then tune brightness.</div>
+        <div class="wheel-layout">
+          <canvas id="settingsColorWheel" class="main-wheel-canvas" width="164" height="164" aria-label="Bubble color wheel"></canvas>
+          <div class="wheel-side">
+            <div class="wheel-meta"><span>Brightness</span><span id="brightnessLabel">54%</span></div>
+            <input type="range" id="brightnessSlider" min="35" max="75" value="54" aria-label="Bubble brightness">
+            <div class="hex-chip"><span class="hex-swatch" id="hexSwatch"></span><span id="bubbleHexValue">#8EE324</span></div>
+          </div>
+        </div>
+        <div class="preview-bubble-wrap">
+          <div class="message-row sent" id="previewRow" style="max-width:100%;"><div class="gel-bubble"><span class="bubble-text">Glossy bubble color preview</span></div></div>
+        </div>
+      </section>
+      <section class="settings-box">
+        <div class="settings-label">Theme &amp; Backdrop</div>
+        <div class="theme-row" id="themeButtons">
+          <button type="button" class="glossy-silver-btn theme-choice active" data-theme="retro-light">Retro Light</button>
+          <button type="button" class="glossy-silver-btn theme-choice" data-theme="dark-retro">Dark Retro</button>
+          <button type="button" class="glossy-silver-btn theme-choice" data-theme="cobalt-grid">Cobalt Backdrop</button>
+        </div>
+      </section>
+      <section class="settings-box">
+        <div class="settings-row"><div><div class="settings-label">Sound Effects</div><div class="settings-desc">Retro pops, chimes and game sounds.</div></div>
+          <label class="glossy-switch"><input type="checkbox" id="sfxToggle" checked><span class="glossy-switch-track"></span></label></div>
+        <div class="settings-row"><div><div class="settings-label">Show Timestamps</div><div class="settings-desc">Show the time next to names.</div></div>
+          <label class="glossy-switch"><input type="checkbox" id="timestampsToggle" checked><span class="glossy-switch-track"></span></label></div>
+        <div class="settings-row"><div><div class="settings-label">Auto-Scroll</div><div class="settings-desc">Scroll to new messages automatically.</div></div>
+          <label class="glossy-switch"><input type="checkbox" id="autoScrollToggle" checked><span class="glossy-switch-track"></span></label></div>
+        <div class="settings-row"><div><div class="settings-label">Compact Spacing</div><div class="settings-desc">Tighter vertical spacing between messages.</div></div>
+          <label class="glossy-switch"><input type="checkbox" id="compactToggle"><span class="glossy-switch-track"></span></label></div>
+      </section>
+      <section class="settings-box">
+        <div class="settings-label">Reset</div>
+        <div class="settings-desc">Reset your look (color, theme, toggles). Chat can only be wiped by a group Voteclear.</div>
+        <div class="action-btn-row"><button type="button" class="glossy-silver-btn settings-action-btn" id="resetSettingsBtn">Reset Settings</button></div>
+      </section>
+      <section class="settings-box">
+        <div class="settings-label">Account</div>
+        <div class="settings-desc">Log out of this device. You will need your password to get back in.</div>
+        <div class="action-btn-row"><button type="button" class="glossy-red-btn settings-action-btn" id="logoutBtn">Log Out</button></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-card">
+      <div class="modal-top"><div class="modal-heading" id="modalHeading">Tool</div>
+        <button type="button" class="glossy-silver-btn modal-close-btn" id="closeModalBtn" aria-label="Close">✕</button></div>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- LONG-PRESS MESSAGE MENU (blurred backdrop) -->
+  <div class="msg-menu-overlay" id="msgMenu">
+    <div class="msg-menu-preview" id="msgMenuPreview"></div>
+    <div class="msg-menu-btns" id="msgMenuBtns"></div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <section class="game-screen" id="gameScreen" aria-label="Minigame">
+    <header class="game-top"><span id="gameTitle">Game</span><button type="button" class="glossy-silver-btn game-hide-btn" id="gameHideBtn">Back to chat</button></header>
+    <div class="game-status" id="gameStatus"></div>
+    <div class="game-stage">
+      <canvas id="gameCanvas" width="560" height="560"></canvas>
+      <div class="potato-view" id="potatoView"></div>
+    </div>
+    <div class="game-controls" id="gameControls"></div>
+  </section>
+
+  <!-- ADMIN PANEL -->
+  <section id="adminScreen" class="screen settings-screen adm-screen" aria-label="Admin panel">
+    <div class="adm-head"><div class="adm-title">🛡️ Admin</div><button type="button" class="glossy-blue-btn adm-btn adm-back" id="admBackBtn">Back to Chat</button></div>
+    <div class="adm-tabs" id="admTabs"></div>
+    <div class="adm-body" id="admBody"></div>
+  </section>
+
+  <!-- Waiting / pending screen -->
+  <div class="hold-screen" id="holdScreen" hidden>
+    <div class="hold-card">
+      <div class="hold-icon" id="holdIcon">⏳</div>
+      <div class="hold-title" id="holdTitle">Waiting...</div>
+      <div class="hold-text" id="holdText"></div>
+      <button type="button" class="glossy-silver-btn adm-btn hold-btn" id="holdBackBtn">Back to login</button>
+    </div>
+  </div>
+
+  <!-- Admin alerts -->
+  <div class="adm-alert-wrap" id="admAlertWrap"></div>
+  <div class="intruder-screen" id="intruderScreen" hidden></div>
+  <div id="fxLayer" class="fx-layer"></div>
+  <div class="toast-wrap" id="toastWrap"></div>
+</body>
+
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const LS = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } },
+    del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
+  };
+  const SETTINGS_KEY = 'frutiger_chat_settings_v1';
+  const TOKEN_KEY = 'frutiger_chat_token_v1';
+  const parse = (s) => { try { return JSON.parse(s) || {}; } catch (e) { return {}; } };
+  let settings = Object.assign({ theme: 'retro-light', sound: true, timestamps: true, autoScroll: true, compact: false }, parse(LS.get(SETTINGS_KEY)));
+  const saveSettings = () => LS.set(SETTINGS_KEY, JSON.stringify(settings));
+
+  /* ---------------- state ---------------- */
+  const DEV = (() => { let d = LS.get('frutiger_dev_v1'); if (!d) { d = Math.random().toString(36).slice(2) + Date.now().toString(36); LS.set('frutiger_dev_v1', d); } return d; })();
+  let ws = null, me = '', token = LS.get(TOKEN_KEY) || '', authMode = 'login', pendingAuth = null;
+  let users = {}, online = [];
+  const msgData = new Map(), nodes = new Map();
+  let replyTo = null;
+  let audioCtx = null;
+
+  /* ---------------- dom ---------------- */
+  const feed = $('messagesFeed'), authScreen = $('authScreen'), chatScreen = $('chatScreen'), settingsScreen = $('settingsScreen');
+  const chatInput = $('chatMessageInput'), plusMenu = $('plusPopupMenu'), funList = $('funDropdownList');
+
+  /* ---------------- sound ---------------- */
+  function ensureAudio() {
+    if (!audioCtx) { const C = window.AudioContext || window.webkitAudioContext; if (C) audioCtx = new C(); }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+  function tone(type, f1, f2, dur, vol, delay) {
+    const ctx = ensureAudio(); if (!ctx) return;
+    if (GS.soundPack === 'arcade') type = 'square'; else if (GS.soundPack === 'silly') { type = type === 'sine' ? 'triangle' : 'sawtooth'; f1 *= 1.7; if (f2) f2 *= 0.55; }
+    const t = ctx.currentTime + (delay || 0), o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.connect(g); g.connect(ctx.destination);
+    o.frequency.setValueAtTime(f1, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.start(t); o.stop(t + dur);
+  }
+  function sound(kind) {
+    if (!settings.sound) return;
+    if (kind === 'pop') tone('sine', 340, 760, 0.09, 0.16);
+    else if (kind === 'bleep') { tone('square', 620, 880, 0.14, 0.1); }
+    else if (kind === 'coin') { tone('square', 987, 1318, 0.2, 0.11); }
+    else if (kind === 'chime') { tone('triangle', 523, 784, 0.16, 0.15); }
+    else if (kind === 'nudge') { for (let i = 0; i < 6; i++) tone('sawtooth', i % 2 ? 140 : 190, 0, 0.07, 0.12, i * 0.08); }
+    else if (kind === 'boom') { tone('sawtooth', 160, 30, 0.45, 0.3); tone('square', 90, 25, 0.5, 0.2); }
+    else if (kind === 'turn') { tone('triangle', 660, 990, 0.12, 0.2); tone('triangle', 880, 1320, 0.16, 0.2, 0.13); }
+    else if (kind === 'air') { tone('sine', 3000, 3000, 1.4, 0.07); }
+  }
+  const vibrate = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* ignore */ } };
+
+  /* ---------------- toast ---------------- */
+  function toast(text, snd) {
+    const t = mk('div', 'toast', text);
+    $('toastWrap').appendChild(t);
+    setTimeout(() => t.remove(), 3300);
+    if (snd) { sound(snd); vibrate(snd === 'turn' ? [120, 60, 120] : 200); }
+  }
+
+  /* ---------------- colors ---------------- */
+  function hslRgb(h, s, l) {
+    s /= 100; l /= 100;
+    const k = (n) => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+    const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+    return [f(0), f(8), f(4)].map((v) => Math.round(v * 255));
+  }
+  function hslHex(h, s, l) { return '#' + hslRgb(h, s, l).map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase(); }
+  function bubbleVars(u) {
+    const h = u.h, s = u.s, l = u.l, top = Math.min(88, l + 22), bot = Math.max(22, l - 14), bor = Math.max(16, l - 26);
+    const [r, g, b] = hslRgb(h, s, l);
+    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return { '--bub-top': `hsl(${h},${s}%,${top}%)`, '--bub-mid': `hsl(${h},${s}%,${l}%)`, '--bub-bot': `hsl(${h},${s}%,${bot}%)`, '--bub-border': `hsl(${h},${s}%,${bor}%)`, '--bub-text': lum < 0.52 ? '#ffffff' : '#111827' };
+  }
+  function applyVars(el, name) {
+    const v = bubbleVars(users[name] || { h: 210, s: 70, l: 54 });
+    for (const k in v) el.style.setProperty(k, v[k]);
+  }
+  const userCss = (n, lAdd) => { const u = users[n] || { h: 210, s: 70, l: 54 }; return `hsl(${u.h},${u.s}%,${Math.max(15, Math.min(90, u.l + (lAdd || 0)))}%)`; };
+
+  function drawWheel(canvas, hue, sat, light) {
+    const ctx = canvas.getContext('2d'); if (!ctx) return;
+    const w = canvas.width, h = canvas.height, r = Math.min(w, h) / 2, cx = w / 2, cy = h / 2;
+    ctx.clearRect(0, 0, w, h);
+    for (let deg = 0; deg < 360; deg++) {
+      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      grad.addColorStop(0, `hsl(${deg},0%,${light}%)`); grad.addColorStop(1, `hsl(${deg},100%,${light}%)`);
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, Math.max(1, r - 1), ((deg - 1) * Math.PI) / 180, ((deg + 1) * Math.PI) / 180); ctx.closePath();
+      ctx.fillStyle = grad; ctx.fill();
+    }
+    const markerR = Math.max(2, r - Math.min(10, r * 0.14)), dist = Math.max(0, Math.min(1, sat / 100)) * markerR, rad = (hue * Math.PI) / 180;
+    const mx = cx + Math.cos(rad) * dist, my = cy + Math.sin(rad) * dist;
+    ctx.beginPath(); ctx.arc(mx, my, Math.max(3.5, r * 0.08), 0, Math.PI * 2); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(mx, my, Math.max(2, r * 0.05), 0, Math.PI * 2); ctx.lineWidth = 1.4; ctx.strokeStyle = '#111827'; ctx.stroke();
+  }
+  function readWheel(canvas, cx, cy) {
+    const rect = canvas.getBoundingClientRect();
+    const x = (cx - rect.left) * (canvas.width / Math.max(1, rect.width)) - canvas.width / 2;
+    const y = (cy - rect.top) * (canvas.height / Math.max(1, rect.height)) - canvas.height / 2;
+    const maxR = Math.max(4, canvas.width / 2 - Math.min(6, canvas.width * 0.06)), dist = Math.min(maxR, Math.hypot(x, y));
+    let deg = (Math.atan2(y, x) * 180) / Math.PI; if (deg < 0) deg += 360;
+    return { hue: Math.round(deg), sat: Math.round((dist / maxR) * 100) };
+  }
+
+  /* ---------------- websocket ---------------- */
+  function wsSend(o) { if (o.t === 'login' || o.t === 'signup' || o.t === 'resume') o.dev = DEV; if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
+  let reconnectTimer = null;
+  function connect() {
+    clearTimeout(reconnectTimer);
+    ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host);
+    ws.onopen = () => {
+      $('authHint').textContent = 'Connected';
+      if (token) wsSend({ t: 'resume', token });
+      else if (pendingAuth) wsSend(pendingAuth);
+    };
+    ws.onmessage = (ev) => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } handle(m); };
+    ws.onclose = () => {
+      $('authHint').textContent = 'Reconnecting...';
+      if (me) toast('Connection lost. Reconnecting...');
+      reconnectTimer = setTimeout(connect, 1500);
+    };
+  }
+
+  function handle(m) {
+    switch (m.t) {
+      case 'authErr':
+        hideHold(); if (!m.resume) pendingAuth = null;
+        if (m.resume) { token = ''; LS.del(TOKEN_KEY); } else $('authError').textContent = m.text;
+        if (m.resume) $('authError').textContent = '';
+        break;
+      case 'init': onInit(m); break;
+      case 'users': users = m.users; refreshUsersUi(); break;
+      case 'presence': online = m.online; updateTitle(); break;
+      case 'msg': addMessage(m.msg, true); if (m.msg.user !== me && m.msg.kind !== 'sys') sound('pop'); break;
+      case 'replace': replaceMessage(m.id, m.msg, m.fx); break;
+      case 'upd': patchMessage(m.id, m.patch); break;
+      case 'cleared': onCleared(); break;
+      case 'strokeChunk': remoteStroke(m); break;
+      case 'cstroke': remoteCanvasStroke(m.id, m.s); break;
+      case 'fx': runFx(m.kind, m.user, m.target); break;
+      case 'toast': toast(m.text, m.sound); break;
+      case 'game': onGame(m.g); break;
+      default: extHandle(m); break;
+    }
+  }
+
+  function onInit(m) {
+    me = m.me; token = m.token || ''; if (token) LS.set(TOKEN_KEY, token);
+    hideHold(); pendingAuth = null;
+    users = m.users; online = m.online;
+    applyInit(m.x);
+    clearFeed();
+    strokes = (m.strokes || []).map((s) => ({ sid: s.sid, u: s.u, c: s.c, w: s.w, p: s.p }));
+    strokeMap.clear(); strokes.forEach((s) => strokeMap.set(s.sid, s));
+    recomputeDrawMax(); drawLayerKey = '';
+    m.messages.forEach((x) => addMessage(x, false));
+    updateTitle(); refreshUsersUi(); applyTheme(); applyToggles();
+    if (authScreen.classList.contains('active')) setScreen('chatScreen');
+    layoutDrawLayer(); scrollFeed(true);
+    onGame(m.game || null);
+  }
+
+  /* ---------------- screens ---------------- */
+  function setScreen(id) {
+    [authScreen, chatScreen, settingsScreen, $('adminScreen')].forEach((s) => s.classList.toggle('active', s.id === id));
+    closePlus();
+    if (id !== 'chatScreen') setDrawActive(false);
+    else { queueLayout(); scrollFeed(); }
+    if (id === 'settingsScreen') { refreshSettingsUi(); }
+  }
+  function updateTitle() {
+    const n = Object.keys(users).length;
+    $('chatHeaderTitle').textContent = (GS.groupName || 'The group of {n} idiots').replace(/\{n\}/g, n);
+    $('chatHeaderSub').textContent = `${online.length} online`;
+  }
+  function refreshUsersUi() {
+    updateTitle();
+    document.querySelectorAll('.message-row[data-user]').forEach((row) => {
+      applyVars(row, row.dataset.user);
+      const av = row.querySelector('.mini-av'); if (av) av.replaceWith(avatarEl(row.dataset.user));
+    });
+    refreshSettingsUi(); refreshMeta();
+  }
+
+  /* ---------------- auth ---------------- */
+  function switchAuth(mode) {
+    authMode = mode;
+    $('loginTab').classList.toggle('active', mode === 'login'); $('signupTab').classList.toggle('active', mode === 'signup');
+    $('authSubmitBtn').textContent = mode === 'signup' ? 'Sign Up' : 'Log In';
+    $('authError').textContent = '';
+  }
+  function submitAuth() {
+    const user = $('usernameInput').value.trim(), pass = $('passwordInput').value;
+    if (!user) { $('authError').textContent = 'Enter a username.'; return; }
+    if (!pass) { $('authError').textContent = 'Enter a password.'; return; }
+    $('authError').textContent = '';
+    pendingAuth = { t: authMode, user, pass };
+    if (ws && ws.readyState === 1) wsSend(pendingAuth); else $('authError').textContent = 'Not connected yet, try again.';
+    ensureAudio();
+  }
+
+  /* ---------------- message rendering ---------------- */
+  const fmtTime = (ts) => new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const metaText = (m) => dispName(m.user) + (settings.timestamps ? ' • ' + fmtTime(m.ts) : '');
+  function avatarEl(name) {
+    const u = users[name];
+    if (u && u.avatar) { const i = mk('img', 'mini-av'); i.src = u.avatar; return i; }
+    const s = mk('span', 'mini-av', (name[0] || '?').toUpperCase());
+    s.style.background = userCss(name); return s;
+  }
+  const bombNeed = () => Math.max(1, Math.min(GS.bombVotes || 5, Object.keys(users).length));
+  function msgText(m) {
+    if (m.kind === 'text' || m.kind === 'spoiler') return m.text;
+    if (m.kind === 'sticker') return m.text;
+    if (m.kind === 'poll') return m.q + ' - ' + m.options.join(' / ');
+    return '';
+  }
+
+  function replyQuoteEl(r) {
+    const q = mk('div', 'reply-quote', `↩ ${r.user}: ${r.text}`);
+    q.addEventListener('click', (e) => { e.stopPropagation(); const n = nodes.get(r.id); if (n) { n.scrollIntoView({ block: 'center', behavior: 'smooth' }); n.classList.add('mine-glow'); setTimeout(() => n.classList.remove('mine-glow'), 1200); } });
+    return q;
+  }
+
+  const revealed = new Set();
+  function buildBody(m, bubble) {
+    const k = m.kind;
+    if (['image', 'video', 'audio', 'voice', 'file'].includes(k) && !m.data) { bubble.appendChild(mk('div', 'bubble-text', '📎 media expired (only text is kept permanently)')); return; }
+    if (k === 'text') bubble.appendChild(mk('div', 'bubble-text', tx(m.text, m.user, m.id)));
+    else if (k === 'sticker') bubble.appendChild(mk('div', 'sticker-stamp', m.text));
+    else if (k === 'spoiler') {
+      const box = mk('span', 'spoiler-box', revealed.has(m.id) ? m.text : 'Tap to reveal');
+      if (revealed.has(m.id)) box.classList.add('revealed');
+      box.addEventListener('click', () => { const r = box.classList.toggle('revealed'); if (r) revealed.add(m.id); else revealed.delete(m.id); box.textContent = r ? m.text : 'Tap to reveal'; });
+      bubble.appendChild(box);
+    } else if (k === 'image') { const i = mk('img', 'bubble-img'); i.src = m.data; i.alt = m.name || 'image'; bubble.appendChild(i); }
+    else if (k === 'video') { const v = mk('video', 'bubble-video'); v.src = m.data; v.controls = true; bubble.appendChild(v); }
+    else if (k === 'audio') { const a = mk('audio', 'bubble-audio'); a.src = m.data; a.controls = true; bubble.appendChild(a); }
+    else if (k === 'voice') bubble.appendChild(buildVoice(m));
+    else if (k === 'file') {
+      const a = mk('a', 'bubble-file', `📄 ${m.name} (${Math.max(1, Math.round((m.size || 0) / 1024))} KB)`);
+      a.href = m.data; a.download = m.name || 'file'; a.style.color = 'inherit'; bubble.appendChild(a);
+    } else if (k === 'poll') bubble.appendChild(buildPoll(m));
+    else if (k === 'canvas') bubble.appendChild(buildCanvasCard(m));
+  }
+
+  function buildPoll(m) {
+    const card = mk('div', 'poll-card');
+    card.appendChild(mk('div', 'poll-q', '📊 ' + m.q));
+    m.options.forEach((label, idx) => {
+      const btn = mk('button', 'glossy-silver-btn poll-vote-btn'); btn.type = 'button';
+      btn.appendChild(mk('span', '', label)); btn.appendChild(mk('span', '', String(m.counts[idx])));
+      btn.addEventListener('click', () => { wsSend({ t: 'pvote', id: m.id, idx }); sound('pop'); });
+      card.appendChild(btn);
+    });
+    return card;
+  }
+
+  function buildVoice(m) {
+    const seconds = m.secs || 1;
+    const wrap = mk('div', 'voice-note');
+    const playBtn = mk('button', 'glossy-silver-btn voice-play-btn', '▶'); playBtn.type = 'button';
+    const track = mk('div', 'voice-track'), fill = mk('div', 'voice-fill'); track.appendChild(fill);
+    const time = mk('span', 'voice-time', fmtClock(seconds));
+    let audio = null;
+    playBtn.addEventListener('click', () => {
+      if (!audio) {
+        audio = new Audio(m.data);
+        audio.addEventListener('play', () => { playBtn.textContent = '❚❚'; });
+        audio.addEventListener('pause', () => { playBtn.textContent = '▶'; });
+        audio.addEventListener('ended', () => { playBtn.textContent = '▶'; fill.style.width = '0%'; time.textContent = fmtClock(seconds); });
+        audio.addEventListener('timeupdate', () => { fill.style.width = Math.min(100, (audio.currentTime / seconds) * 100) + '%'; time.textContent = fmtClock(audio.currentTime) + ' / ' + fmtClock(seconds); });
+      }
+      if (audio.paused) audio.play().catch(() => toast("Couldn't play that voice note.")); else audio.pause();
+    });
+    wrap.append(playBtn, track, time);
+    return wrap;
+  }
+  const fmtClock = (sec) => { const s = Math.max(0, Math.round(sec)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+  /* shared canvas card */
+  const canvasMap = new Map();
+  function paintCanvasStroke(ctx, W, H, s) {
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = s.c; ctx.fillStyle = s.c; ctx.lineWidth = s.w;
+    if (s.p.length === 1) { ctx.beginPath(); ctx.arc(s.p[0][0] * W, s.p[0][1] * H, s.w / 2, 0, Math.PI * 2); ctx.fill(); return; }
+    ctx.beginPath(); ctx.moveTo(s.p[0][0] * W, s.p[0][1] * H);
+    for (let i = 1; i < s.p.length; i++) ctx.lineTo(s.p[i][0] * W, s.p[i][1] * H);
+    ctx.stroke();
+  }
+  function buildCanvasCard(m) {
+    const card = mk('div', 'public-canvas-card');
+    const surface = mk('canvas', 'public-canvas-surface'); surface.width = 248; surface.height = 148;
+    const ctx = surface.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 248, 148);
+    (m.strokes || []).forEach((s) => paintCanvasStroke(ctx, 248, 148, s));
+    canvasMap.set(m.id, { surface, ctx });
+    let pHue = 210, pSat = 85, pSize = 4, pEraser = false, drawing = false, picking = false, cur = null;
+    const controls = mk('div', 'canvas-controls-panel'), strip = mk('div', 'tool-strip');
+    const wheel = mk('canvas', 'mini-wheel-canvas'); wheel.width = 36; wheel.height = 36; drawWheel(wheel, pHue, pSat, 52);
+    const penBtn = mk('button', 'glossy-blue-btn tool-chip-btn active-mode', 'Pen'); penBtn.type = 'button';
+    const erBtn = mk('button', 'glossy-silver-btn tool-chip-btn', 'Eraser'); erBtn.type = 'button';
+    const refresh = () => { penBtn.className = pEraser ? 'glossy-silver-btn tool-chip-btn' : 'glossy-blue-btn tool-chip-btn active-mode'; erBtn.className = pEraser ? 'glossy-blue-btn tool-chip-btn active-mode' : 'glossy-silver-btn tool-chip-btn'; };
+    penBtn.onclick = () => { pEraser = false; refresh(); };
+    erBtn.onclick = () => { pEraser = true; refresh(); };
+    wheel.addEventListener('pointerdown', (e) => { e.stopPropagation(); picking = true; wheel.setPointerCapture(e.pointerId); const p = readWheel(wheel, e.clientX, e.clientY); pHue = p.hue; pSat = p.sat; pEraser = false; refresh(); drawWheel(wheel, pHue, pSat, 52); });
+    wheel.addEventListener('pointermove', (e) => { if (!picking) return; const p = readWheel(wheel, e.clientX, e.clientY); pHue = p.hue; pSat = p.sat; drawWheel(wheel, pHue, pSat, 52); });
+    wheel.addEventListener('pointerup', () => { picking = false; });
+    const sizeRow = mk('div', 'size-slider-wrap'), size = document.createElement('input');
+    size.type = 'range'; size.min = '2'; size.max = '20'; size.value = '4'; size.oninput = () => { pSize = +size.value; };
+    sizeRow.append(mk('span', '', 'Brush'), size);
+    const pt = (e) => { const r = surface.getBoundingClientRect(); return [Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), Math.max(0, Math.min(1, (e.clientY - r.top) / r.height))]; };
+    surface.addEventListener('pointerdown', (e) => {
+      e.stopPropagation(); drawing = true; surface.setPointerCapture(e.pointerId);
+      cur = { c: pEraser ? '#ffffff' : `hsl(${pHue}, ${pSat}%, 50%)`, w: pSize, p: [pt(e)] };
+      paintCanvasStroke(ctx, 248, 148, cur);
+    });
+    surface.addEventListener('pointermove', (e) => {
+      if (!drawing) return; cur.p.push(pt(e));
+      const n = cur.p.length; paintCanvasStroke(ctx, 248, 148, { c: cur.c, w: cur.w, p: [cur.p[n - 2], cur.p[n - 1]] });
+    });
+    const end = () => { if (!drawing) return; drawing = false; const sObj = { c: cur.c, w: cur.w, p: cur.p.slice(0, 800) }; (m.strokes = m.strokes || []).push(sObj); wsSend({ t: 'cstroke', id: m.id, s: sObj }); cur = null; };
+    surface.addEventListener('pointerup', end); surface.addEventListener('pointercancel', end);
+    strip.append(wheel, penBtn, erBtn); controls.append(strip, sizeRow); card.append(surface, controls);
+    return card;
+  }
+  function remoteCanvasStroke(id, s) {
+    const m = msgData.get(id); if (!m) return;
+    (m.strokes = m.strokes || []).push(s);
+    const c = canvasMap.get(id); if (c) paintCanvasStroke(c.ctx, 248, 148, s);
+  }
+
+  function updateBadge(row, m) {
+    const b = row.querySelector('.bomb-badge'); if (!b) return;
+    const n = (m.bombs || []).length;
+    b.textContent = n ? `💣 ${n}/${bombNeed()} votebomb` : '';
+    b.classList.toggle('show', n > 0);
+  }
+
+  function buildVoteCard(m) {
+    const card = mk('div', 'vote-card'); card.dataset.id = m.id;
+    card.appendChild(mk('div', '', m.text));
+    const bar = mk('div', 'vote-bar'), fill = mk('div', 'vote-fill'); bar.appendChild(fill);
+    fill.style.width = Math.min(100, ((m.voters || []).length / Math.max(1, m.need || 1)) * 100) + '%';
+    card.appendChild(bar);
+    card.appendChild(mk('div', '', `${(m.voters || []).length} / ${m.need || 1} votes`));
+    const voted = (m.voters || []).includes(me);
+    const btn = mk('button', 'glossy-blue-btn vote-btn', m.done ? 'Done ✓' : voted ? 'Voted ✓ (tap to undo)' : 'Vote'); btn.type = 'button';
+    if (m.done) btn.disabled = true;
+    btn.addEventListener('click', () => { wsSend({ t: 'vote', id: m.id }); sound('pop'); });
+    card.appendChild(btn);
+    return card;
+  }
+
+  function buildNode(m) {
+    if (m.kind === 'sys') { const l = mk('div', 'system-update-line', m.text); l.dataset.id = m.id; return l; }
+    if (m.kind === 'votecard') return buildVoteCard(m);
+    const row = mk('div', 'message-row ' + (m.user === me ? 'sent' : 'received'));
+    row.dataset.id = m.id; row.dataset.user = m.user; applyVars(row, m.user);
+    const meta = mk('div', 'message-meta' ); meta.appendChild(avatarEl(m.user)); meta.appendChild(mk('span', 'meta-text', metaText(m)));
+    row.appendChild(meta);
+    const bubble = mk('div', 'gel-bubble');
+    if (m.replyTo) bubble.appendChild(replyQuoteEl(m.replyTo));
+    buildBody(m, bubble); row.appendChild(bubble);
+    row.appendChild(mk('div', 'bomb-badge')); updateBadge(row, m);
+    bindPress(bubble, m);
+    return row;
+  }
+
+  function addMessage(m, animate) {
+    msgData.set(m.id, m);
+    const n = buildNode(m);
+    nodes.set(m.id, n);
+    feed.appendChild(n);
+    if (animate) scrollFeed();
+    queueLayout();
+  }
+  function replaceMessage(id, msg, fx) {
+    const old = nodes.get(id);
+    msgData.set(id, msg);
+    const swap = () => { const n = buildNode(msg); nodes.set(id, n); if (old && old.parentNode) old.replaceWith(n); else feed.appendChild(n); queueLayout(); };
+    if (fx === 'bomb' && old) { explode(old); sound('boom'); vibrate(250); setTimeout(swap, 450); } else swap();
+  }
+  function patchMessage(id, patch) {
+    const m = msgData.get(id); if (!m) return;
+    Object.assign(m, patch);
+    const old = nodes.get(id); if (!old) return;
+    if (m.kind === 'poll' || m.kind === 'votecard') { const n = buildNode(m); nodes.set(id, n); old.replaceWith(n); if (m.kind === 'votecard' && !m.done) { /* keep position */ } }
+    else updateBadge(old, m);
+    queueLayout();
+  }
+  function explode(node) {
+    const r = node.getBoundingClientRect();
+    node.classList.add('bombed');
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    for (let i = 0; i < 16; i++) {
+      const p = mk('div', 'boom-p', ['💥', '🔥', '✨', '💣'][i % 4]);
+      const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 120;
+      p.style.left = cx + 'px'; p.style.top = cy + 'px'; p.style.setProperty('--dx', Math.cos(a) * d + 'px'); p.style.setProperty('--dy', Math.sin(a) * d + 'px');
+      document.body.appendChild(p); setTimeout(() => p.remove(), 800);
+    }
+  }
+  function clearFeed() {
+    Array.from(feed.children).forEach((c) => { if (c !== drawLayer) c.remove(); });
+    msgData.clear(); nodes.clear(); canvasMap.clear();
+  }
+  function onCleared() {
+    clearFeed(); strokes = []; strokeMap.clear(); drawMaxY = 0; drawLayerKey = ''; layoutDrawLayer();
+    toast('🧹 Everything was wiped!', 'chime');
+  }
+  function scrollFeed(force) {
+    if (!settings.autoScroll && !force) return;
+    requestAnimationFrame(() => {
+      const last = Array.from(feed.children).reverse().find((c) => c !== drawLayer);
+      if (!last) return;
+      feed.scrollTop = Math.max(0, last.offsetTop + last.offsetHeight + 22 - feed.clientHeight);
+    });
+  }
+
+  /* ---------------- long press menu ---------------- */
+  function bindPress(el, m) {
+    let t = null, sx = 0, sy = 0;
+    const cancel = () => { clearTimeout(t); t = null; };
+    el.addEventListener('pointerdown', (e) => { sx = e.clientX; sy = e.clientY; cancel(); t = setTimeout(() => { t = null; openMsgMenu(m.id); }, 450); });
+    el.addEventListener('pointermove', (e) => { if (t && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) cancel(); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => el.addEventListener(ev, cancel));
+    el.addEventListener('contextmenu', (e) => { e.preventDefault(); cancel(); openMsgMenu(m.id); });
+  }
+  function copyText(text) {
+    const done = () => toast('Copied!');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+    else fallbackCopy(text, done);
+  }
+  function fallbackCopy(text, done) {
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { toast("Couldn't copy"); } ta.remove();
+  }
+  function openMsgMenu(id) {
+    const m = msgData.get(id), node = nodes.get(id);
+    if (!m || !node || m.kind === 'sys' || m.kind === 'votecard') return;
+    vibrate(30);
+    const prev = $('msgMenuPreview'), btns = $('msgMenuBtns');
+    prev.innerHTML = ''; btns.innerHTML = '';
+    const clone = node.cloneNode(true); clone.querySelectorAll('canvas').forEach((c) => c.remove()); prev.appendChild(clone);
+    const add = (label, fn, cls) => { const b = mk('button', (cls || 'glossy-silver-btn') + ' msg-menu-btn', label); b.type = 'button'; b.addEventListener('click', (e) => { e.stopPropagation(); closeMsgMenu(); fn(); }); btns.appendChild(b); };
+    add('↩ Reply', () => setReply(m));
+    if (MYP.snipe && m.user !== adminName) add(`🎯 Snipe (${MYP.snipe < 0 ? '∞' : MYP.snipe} left)`, () => wsSend({ t: 'power', key: 'snipe', id: m.id }), 'glossy-red-btn');
+    if (msgText(m)) add('📋 Copy text', () => copyText(msgText(m)));
+    if (m.user === me) add('🗑️ Delete message', () => wsSend({ t: 'del', id: m.id }), 'glossy-red-btn');
+    else if (isAdmin) add('🛡️ Delete (admin)', () => wsSend({ t: 'adm', a: 'delmsg', id: m.id }), 'glossy-red-btn');
+    if (isAdmin) add('🛡️ Delete silently', () => wsSend({ t: 'adm', a: 'delmsg', id: m.id, silent: true }), 'glossy-red-btn');
+    const voted = (m.bombs || []).includes(me);
+    add(voted ? '💣 Remove votebomb' : `💣 Votebomb (${(m.bombs || []).length}/${bombNeed()})`, () => wsSend({ t: 'bomb', id: m.id }));
+    $('msgMenu').classList.add('open');
+  }
+  function closeMsgMenu() { $('msgMenu').classList.remove('open'); }
+  $('msgMenu').addEventListener('click', closeMsgMenu);
+
+  function setReply(m) {
+    replyTo = { id: m.id, user: m.user, text: msgText(m) || m.kind };
+    $('replyText').textContent = `↩ Replying to ${m.user}: ${(replyTo.text || '').slice(0, 50)}`;
+    $('replyBar').classList.add('open'); chatInput.focus();
+  }
+  function clearReply() { replyTo = null; $('replyBar').classList.remove('open'); }
+
+  /* ---------------- sending ---------------- */
+  function sendKind(kind, extra) {
+    const m = Object.assign({ t: 'send', kind }, extra || {});
+    if (replyTo) m.replyTo = replyTo.id;
+    wsSend(m); clearReply(); sound('pop');
+  }
+  function sendText() {
+    const text = chatInput.value.trim(); if (!text) return;
+    sendKind('text', { text }); chatInput.value = '';
+  }
+
+  /* ---------------- plus menu ---------------- */
+  function closePlus() { plusMenu.classList.remove('open'); funList.classList.remove('open'); $('menuFunBtn').setAttribute('aria-expanded', 'false'); $('funArrow').textContent = '▾'; }
+  function openModal(heading, build) { $('modalHeading').textContent = heading; $('modalContent').innerHTML = ''; build($('modalContent')); $('modalBackdrop').classList.add('open'); }
+  function closeModal() { $('modalBackdrop').classList.remove('open'); $('modalContent').innerHTML = ''; }
+
+  function pokeModal() {
+    openModal('Poke someone 👉', (c) => {
+      const list = mk('div', ''); list.style.cssText = 'display:flex;flex-direction:column;gap:8px';
+      const others = Object.keys(users).filter((n) => n !== me);
+      if (!others.length) list.appendChild(mk('div', '', 'Nobody else is here yet!'));
+      others.forEach((n) => { const b = mk('button', 'glossy-blue-btn modal-action-btn', (online.includes(n) ? '🟢 ' : '⚪ ') + n); b.type = 'button'; b.onclick = () => { wsSend({ t: 'fx', kind: 'poke', target: n }); closeModal(); }; list.appendChild(b); });
+      c.appendChild(list);
+    });
+  }
+  function stickerModal() {
+    openModal('Sticker / Emoji Stamp', (c) => {
+      const grid = mk('div', 'sticker-grid');
+      (GS.stickers || '🔥').split(',').forEach((em) => { const b = mk('button', 'glossy-silver-btn sticker-btn', em); b.type = 'button'; b.onclick = () => { sendKind('sticker', { text: em }); closeModal(); }; grid.appendChild(b); });
+      c.appendChild(grid);
+    });
+  }
+  function spoilerModal() {
+    openModal('Spoiler / Censor Cover', (c) => {
+      const input = mk('input', 'modal-input'); input.type = 'text'; input.placeholder = 'Type hidden spoiler text...';
+      const row = mk('div', 'modal-btn-row'), btn = mk('button', 'glossy-blue-btn modal-action-btn', 'Send'); btn.type = 'button';
+      btn.onclick = () => { sendKind('spoiler', { text: input.value.trim() || 'Hidden spoiler!' }); closeModal(); };
+      row.appendChild(btn); c.append(input, row);
+    });
+  }
+  function pollModal() {
+    openModal('Mini Poll', (c) => {
+      const q = mk('input', 'modal-input'), a = mk('input', 'modal-input'), b = mk('input', 'modal-input');
+      q.placeholder = 'Poll question'; a.placeholder = 'Option A'; b.placeholder = 'Option B';
+      const row = mk('div', 'modal-btn-row'), btn = mk('button', 'glossy-blue-btn modal-action-btn', 'Post Poll'); btn.type = 'button';
+      btn.onclick = () => { sendKind('poll', { q: q.value.trim(), options: [a.value.trim(), b.value.trim()] }); closeModal(); };
+      row.appendChild(btn); c.append(q, a, b, row);
+    });
+  }
+
+  function funAction(kind) {
+    closePlus();
+    if (kind === 'draw') openDraw();
+    else if (kind === 'canvas') sendKind('canvas');
+    else if (kind === 'votegame') wsSend({ t: 'votegame' });
+    else if (kind === 'voteclear') wsSend({ t: 'voteclear' });
+    else if (kind === 'poke') pokeModal();
+    else if (kind === 'roll') wsSend({ t: 'roll' });
+    else if (kind === 'coin') wsSend({ t: 'coin' });
+    else wsSend({ t: 'fx', kind });
+  }
+
+  /* ---------------- files, voice ---------------- */
+  function readAsDataUrl(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); }); }
+  function downscale(file, max, quality) {
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('bad image')); };
+      img.src = url;
+    });
+  }
+  async function attachFile(file) {
+    if (!file) return;
+    const mime = file.type || '';
+    try {
+      if (mime.startsWith('image/') && mime !== 'image/gif') { sendKind('image', { data: await downscale(file, 900, 0.72), name: file.name }); return; }
+      if (file.size > 2000000) { toast('That file is too big (max ~2 MB).'); return; }
+      const kind = mime.startsWith('image/') ? 'image' : mime.startsWith('video/') ? 'video' : mime.startsWith('audio/') ? 'audio' : 'file';
+      sendKind(kind, { data: await readAsDataUrl(file), name: file.name, size: file.size });
+    } catch (e) { toast("Couldn't read that file."); }
+  }
+
+  let rec = null, recStart = 0, recTimer = null, recStarting = false, recDiscard = false;
+  function resetRecUi() { clearInterval(recTimer); recTimer = null; $('micBtn').classList.remove('recording'); chatInput.placeholder = 'Text Message'; }
+  async function toggleMic() {
+    if (rec && rec.state === 'recording') { rec.stop(); return; }
+    if (recStarting) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') { toast('Voice notes need HTTPS and a browser with mic support.'); return; }
+    recStarting = true;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const opts = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+      const mime = MediaRecorder.isTypeSupported ? (opts.find((x) => MediaRecorder.isTypeSupported(x)) || '') : '';
+      const r = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream), chunks = [];
+      rec = r;
+      r.ondataavailable = (ev) => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+      r.onstop = async () => {
+        const secs = (Date.now() - recStart) / 1000; resetRecUi(); stream.getTracks().forEach((x) => x.stop()); rec = null;
+        if (recDiscard) { recDiscard = false; return; }
+        if (!chunks.length || secs < 0.4) { toast('Voice note too short.'); return; }
+        const blob = new Blob(chunks, { type: r.mimeType || mime || 'audio/webm' });
+        try { sendKind('voice', { data: await readAsDataUrl(blob), secs }); } catch (e) { toast('Voice note failed.'); }
+      };
+      recDiscard = false; recStart = Date.now(); r.start(); $('micBtn').classList.add('recording');
+      recTimer = setInterval(() => {
+        const s = (Date.now() - recStart) / 1000; chatInput.placeholder = `Recording ${fmtClock(s)} - tap mic to send`;
+        if (s >= 60 && rec && rec.state === 'recording') rec.stop();
+      }, 250);
+    } catch (err) {
+      resetRecUi(); rec = null;
+      toast(err && (err.name === 'NotAllowedError' || err.name === 'SecurityError') ? 'Mic blocked. Allow the microphone and try again.' : "Couldn't start the mic.");
+    } finally { recStarting = false; }
+  }
+
+  /* ---------------- effects ---------------- */
+  function cls(el, c, ms) { el.classList.add(c); setTimeout(() => el.classList.remove(c), ms); }
+  function spawnFall(items, n, minDur, maxDur) {
+    for (let i = 0; i < n; i++) {
+      const it = items[i % items.length], e = mk('div', 'fall');
+      if (it.startsWith('#')) { e.style.cssText = `left:${Math.random() * 100}vw;width:10px;height:14px;background:${it};border-radius:2px;`; }
+      else { e.textContent = it; e.style.left = Math.random() * 100 + 'vw'; e.style.fontSize = 22 + Math.random() * 20 + 'px'; }
+      const d = minDur + Math.random() * (maxDur - minDur);
+      e.style.animationDuration = d + 's'; e.style.animationDelay = Math.random() * 0.8 + 's';
+      document.body.appendChild(e); setTimeout(() => e.remove(), (d + 1) * 1000);
+    }
+  }
+  function runFx(kind, user, target) {
+    const b = document.body;
+    if (kind === 'poke') {
+      if (target === me) { cls(b, 'fx-poke', 700); toast(`👉 ${user} poked you!`, 'nudge'); } else toast(`👉 ${user} poked ${target}`);
+      return;
+    }
+    if (kind === 'shake') { cls(b, 'fx-shake', 900); sound('nudge'); vibrate([80, 40, 80, 40, 120]); }
+    else if (kind === 'spin') { cls(b, 'fx-spin', 1300); sound('bleep'); }
+    else if (kind === 'flip') { b.classList.add('fx-flip'); toast(`🙃 ${user} flipped the world!`); setTimeout(() => b.classList.remove('fx-flip'), 4500); }
+    else if (kind === 'flash') { const f = mk('div', 'flash'); document.body.appendChild(f); setTimeout(() => f.remove(), 3100); sound('air'); }
+    else if (kind === 'rain') { spawnFall(['😂', '💀', '🔥', '🥔', '🤡', '💩', '👾'], 34, 2.2, 4); sound('chime'); }
+    else if (kind === 'confetti') { spawnFall(['#ff4d6d', '#ffd166', '#06d6a0', '#4cc9f0', '#b388ff', '#ff9f1c'], 90, 1.8, 3.6); sound('chime'); }
+  }
+
+  /* ---------------- permanent shared drawing layer ---------------- */
+  const DRAW_MAX_H = 8000, DRAW_MAX_PX = 16000000;
+  let strokes = [], drawMaxY = 0, drawLayer = null, drawLayerKey = '', drawCssW = 1, drawDpr = 1, layoutQueued = false;
+  let drawActive = false, scrollMode = false, curStroke = null, curSent = 0, flushTimer = null;
+  let chatHue = 0, chatSat = 85, chatWheelDrag = false;
+  const strokeMap = new Map();
+
+  function recomputeDrawMax() { drawMaxY = 0; strokes.forEach((s) => s.p.forEach((q) => { drawMaxY = Math.max(drawMaxY, q[1] + s.w); })); }
+  function paintStroke(ctx, s, from) {
+    const kx = drawCssW * drawDpr;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = s.c; ctx.fillStyle = s.c; ctx.lineWidth = s.w * drawDpr;
+    const p = s.p; if (!p.length) return;
+    if (p.length === 1) { ctx.beginPath(); ctx.arc(p[0][0] * kx, p[0][1] * drawDpr, (s.w * drawDpr) / 2, 0, Math.PI * 2); ctx.fill(); return; }
+    const first = Math.max(0, from - 1);
+    ctx.beginPath(); ctx.moveTo(p[first][0] * kx, p[first][1] * drawDpr);
+    for (let i = first + 1; i < p.length; i++) ctx.lineTo(p[i][0] * kx, p[i][1] * drawDpr);
+    ctx.stroke();
+  }
+  function redrawLayer() {
+    if (!drawLayer) return; const ctx = drawLayer.getContext('2d'); if (!ctx) return;
+    ctx.clearRect(0, 0, drawLayer.width, drawLayer.height); strokes.forEach((s) => paintStroke(ctx, s, 0));
+  }
+  function layoutDrawLayer() {
+    if (!drawLayer) return;
+    const w = feed.clientWidth; if (w <= 0) return;
+    let h = feed.clientHeight;
+    const last = Array.from(feed.children).reverse().find((c) => c !== drawLayer);
+    if (last) h = Math.max(h, last.offsetTop + last.offsetHeight + 22);
+    h = Math.min(DRAW_MAX_H, Math.max(h, Math.ceil(drawMaxY) + 40));
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (w * h * dpr * dpr > DRAW_MAX_PX) dpr = Math.max(1, Math.sqrt(DRAW_MAX_PX / (w * h)));
+    h = Math.min(h, Math.floor(DRAW_MAX_PX / (w * dpr * dpr)));
+    const pw = Math.round(w * dpr), ph = Math.round(h * dpr), key = pw + 'x' + ph;
+    if (key === drawLayerKey) return;
+    drawLayerKey = key; drawCssW = w; drawDpr = dpr;
+    drawLayer.width = pw; drawLayer.height = ph; drawLayer.style.width = w + 'px'; drawLayer.style.height = h + 'px';
+    redrawLayer();
+  }
+  function queueLayout() { if (layoutQueued) return; layoutQueued = true; requestAnimationFrame(() => { layoutQueued = false; layoutDrawLayer(); }); }
+  const queueDrawLayout = queueLayout;
+
+  function initDrawLayer() {
+    drawLayer = mk('canvas', 'chat-draw-layer'); feed.insertBefore(drawLayer, feed.firstChild);
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(queueLayout).observe(feed);
+    new MutationObserver(queueLayout).observe(feed, { childList: true });
+    feed.addEventListener('load', queueLayout, true); feed.addEventListener('loadedmetadata', queueLayout, true);
+    window.addEventListener('resize', queueLayout);
+    const pt = (e) => { const r = drawLayer.getBoundingClientRect(); return [Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width))) * 10000) / 10000, Math.round(Math.max(0, Math.min(r.height, e.clientY - r.top)) * 10) / 10]; };
+    drawLayer.addEventListener('pointerdown', (e) => {
+      if (!drawActive || scrollMode) return;
+      e.preventDefault(); drawLayer.setPointerCapture(e.pointerId);
+      const p = pt(e);
+      curStroke = { sid: me + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), u: me, c: `hsl(${chatHue}, ${chatSat}%, 50%)`, w: +$('chatBrushSize').value || 5, p: [p] };
+      curSent = 0; strokes.push(curStroke); strokeMap.set(curStroke.sid, curStroke);
+      drawMaxY = Math.max(drawMaxY, p[1] + curStroke.w);
+      paintStroke(drawLayer.getContext('2d'), curStroke, 0);
+      flushTimer = setInterval(() => flush(false), 120);
+    });
+    drawLayer.addEventListener('pointermove', (e) => {
+      if (!curStroke) return;
+      const p = pt(e), prev = curStroke.p[curStroke.p.length - 1];
+      const dx = (p[0] - prev[0]) * drawCssW, dy = p[1] - prev[1];
+      if (dx * dx + dy * dy < 2) return;
+      curStroke.p.push(p); drawMaxY = Math.max(drawMaxY, p[1] + curStroke.w);
+      paintStroke(drawLayer.getContext('2d'), curStroke, curStroke.p.length - 1);
+    });
+    const end = () => { if (!curStroke) return; clearInterval(flushTimer); flush(true); curStroke = null; queueLayout(); };
+    drawLayer.addEventListener('pointerup', end); drawLayer.addEventListener('pointercancel', end);
+  }
+  function flush(final) {
+    if (!curStroke) return;
+    const pts = curStroke.p.slice(curSent); curSent = curStroke.p.length;
+    if (!pts.length && !final) return;
+    wsSend({ t: 'stroke', sid: curStroke.sid, c: curStroke.c, w: curStroke.w, p: pts, end: !!final });
+  }
+  function remoteStroke(m) {
+    let s = strokeMap.get(m.sid);
+    if (!s) { s = { sid: m.sid, u: m.u, c: m.c, w: m.w, p: [] }; strokes.push(s); strokeMap.set(m.sid, s); }
+    const from = s.p.length; s.p.push(...m.p);
+    m.p.forEach((q) => { drawMaxY = Math.max(drawMaxY, q[1] + s.w); });
+    layoutDrawLayer();
+    if (drawLayer) paintStroke(drawLayer.getContext('2d'), s, from);
+  }
+  function setScrollMode(v) {
+    scrollMode = v;
+    $('chatPenBtn').className = v ? 'glossy-silver-btn tool-chip-btn' : 'glossy-blue-btn tool-chip-btn active-mode';
+    $('chatScrollBtn').className = v ? 'glossy-blue-btn tool-chip-btn active-mode' : 'glossy-silver-btn tool-chip-btn';
+    if (drawLayer) drawLayer.classList.toggle('drawing', drawActive && !v);
+  }
+  function setDrawActive(on) { drawActive = on; $('chatDrawOverlay').classList.toggle('active', on); if (drawLayer) drawLayer.classList.toggle('drawing', on && !scrollMode); }
+  function openDraw() {
+    if (users[me]) { chatHue = users[me].h; chatSat = users[me].s; }
+    setScrollMode(false); setDrawActive(true); layoutDrawLayer(); drawWheel($('chatDrawWheel'), chatHue, chatSat, 52);
+    toast('✏️ Drawings stay forever. Tap "Scroll" to move the chat.');
+  }
+
+  /* ---------------- settings ---------------- */
+  function applyTheme() {
+    document.body.setAttribute('data-theme', settings.theme);
+    document.querySelectorAll('.theme-choice').forEach((b) => b.classList.toggle('active', b.dataset.theme === settings.theme));
+  }
+  function applyToggles() {
+    $('sfxToggle').checked = settings.sound; $('timestampsToggle').checked = settings.timestamps; $('autoScrollToggle').checked = settings.autoScroll; $('compactToggle').checked = settings.compact;
+    feed.classList.toggle('compact', settings.compact);
+    msgData.forEach((m, id) => { const n = nodes.get(id); const t = n && n.querySelector && n.querySelector('.meta-text'); if (t) t.textContent = metaText(m); });
+  }
+  function refreshSettingsUi() {
+    if (!me) return;
+    const u = users[me] || { h: 210, s: 70, l: 54, avatar: '' };
+    $('profileUsernameDisplay').textContent = me; $('profileAvatarText').textContent = me;
+    if (u.avatar) { $('profileAvatarImg').src = u.avatar; $('profileAvatarImg').classList.add('visible'); $('profileAvatarVibrant').classList.add('hidden'); }
+    else { $('profileAvatarImg').removeAttribute('src'); $('profileAvatarImg').classList.remove('visible'); $('profileAvatarVibrant').style.backgroundColor = userCss(me); $('profileAvatarVibrant').classList.remove('hidden'); }
+    $('brightnessSlider').value = String(u.l); $('brightnessLabel').textContent = u.l + '%';
+    const hex = hslHex(u.h, u.s, u.l); $('bubbleHexValue').textContent = hex; $('hexSwatch').style.background = hex;
+    applyVars($('previewRow'), me);
+    drawWheel($('settingsColorWheel'), u.h, u.s, u.l);
+  }
+  let colorSendT = null;
+  function setMyColor(h, s, l, now) {
+    const u = users[me]; if (!u) return;
+    u.h = h; u.s = s; u.l = l;
+    refreshUsersUi();
+    clearTimeout(colorSendT);
+    const go = () => wsSend({ t: 'color', h, s, l });
+    if (now) go(); else colorSendT = setTimeout(go, 120);
+  }
+  function resizeAvatar(file) {
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+        const k = Math.max(128 / img.width, 128 / img.height), w = img.width * k, h = img.height * k;
+        x.drawImage(img, (128 - w) / 2, (128 - h) / 2, w, h); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.7));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('bad')); };
+      img.src = url;
+    });
+  }
+
+  /* ---------------- games ---------------- */
+  const GNAMES = { chess: '♟️ Chess', tetris: '🧱 Tetris', megaworm: '🪱 Megaworm', shooter: '🔫 Shooter', hotpotato: '🥔 Hot Potato' };
+  const gameScreen = $('gameScreen'), gcv = $('gameCanvas'), gctx = gcv.getContext('2d');
+  let G = null, gameOpen = false, chessSel = -1;
+  let dirNow = { x: 0, y: 0 }, dirSentAt = 0, dirTimer = null;
+  const keys = new Set();
+
+  function onGame(g) {
+    const wasNull = !G, prev = G && G.type;
+    G = g;
+    if (!g) { closeGame(); return; }
+    if (wasNull || prev !== g.type) { buildGameUi(g); openGame(); toast(`🎮 ${GNAMES[g.type]} is starting!`, 'turn'); }
+    renderGame(); updateBanner();
+  }
+  function openGame() { gameOpen = true; gameScreen.classList.add('open'); closeModal(); closePlus(); closeMsgMenu(); setDrawActive(false); updateBanner(); }
+  function closeGame() {
+    gameOpen = false; gameScreen.classList.remove('open');
+    if (!G) { $('gameControls').innerHTML = ''; setDir(0, 0); }
+    updateBanner();
+  }
+  function updateBanner() {
+    const b = $('gameBanner');
+    b.classList.toggle('open', !!G && !gameOpen && !G.over);
+    if (G) b.textContent = `🎮 ${GNAMES[G.type]} in progress - tap to ${G.players.includes(me) ? 'play' : 'watch'}!`;
+  }
+  const iAmPlayer = () => !!G && G.players.includes(me);
+
+  function setDir(x, y) {
+    dirNow = { x, y };
+    const send = () => { dirSentAt = Date.now(); dirTimer = null; wsSend({ t: 'g', a: 'dir', x: +dirNow.x.toFixed(2), y: +dirNow.y.toFixed(2) }); };
+    if (Date.now() - dirSentAt >= 50) send(); else if (!dirTimer) dirTimer = setTimeout(send, 50);
+  }
+  function makeJoystick() {
+    const base = mk('div', 'joystick'), knob = mk('div', 'joy-knob'); base.appendChild(knob);
+    let active = false; const R = 45;
+    const upd = (e) => {
+      const r = base.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      const len = Math.hypot(dx, dy), m = Math.min(len, R), nx = len ? dx / len : 0, ny = len ? dy / len : 0;
+      knob.style.transform = `translate(${nx * m}px,${ny * m}px)`; setDir((nx * m) / R, (ny * m) / R);
+    };
+    base.addEventListener('pointerdown', (e) => { active = true; base.setPointerCapture(e.pointerId); upd(e); });
+    base.addEventListener('pointermove', (e) => { if (active) upd(e); });
+    const end = () => { active = false; knob.style.transform = ''; setDir(0, 0); };
+    base.addEventListener('pointerup', end); base.addEventListener('pointercancel', end);
+    return base;
+  }
+
+  function buildGameUi(g) {
+    $('gameTitle').textContent = GNAMES[g.type];
+    const ctrl = $('gameControls'); ctrl.innerHTML = '';
+    chessSel = -1; setDir(0, 0);
+    const potato = g.type === 'hotpotato';
+    gcv.classList.toggle('game-hidden', potato); $('potatoView').classList.toggle('open', potato);
+    if (g.type === 'chess') { gcv.width = 480; gcv.height = 480; }
+    else if (g.type === 'tetris') { gcv.width = 300; gcv.height = 600; }
+    else { gcv.width = 560; gcv.height = 560; }
+    if (g.type === 'megaworm' || g.type === 'shooter') {
+      if (iAmPlayer()) {
+        ctrl.appendChild(makeJoystick());
+        if (g.type === 'shooter') { const b = mk('button', 'glossy-red-btn shoot-btn', '🔫 FIRE'); b.type = 'button'; b.addEventListener('pointerdown', (e) => { e.preventDefault(); wsSend({ t: 'g', a: 'shoot' }); }); ctrl.appendChild(b); }
+      } else ctrl.appendChild(mk('div', 'spectate-note', '👀 You joined late - spectating'));
+    } else if (g.type === 'tetris') {
+      [['◀', 'left'], ['⟳', 'rot'], ['▶', 'right'], ['▼', 'down'], ['⤓', 'drop']].forEach(([label, act]) => {
+        const b = mk('button', 'glossy-blue-btn tet-btn', label); b.type = 'button'; b.dataset.act = act;
+        b.addEventListener('pointerdown', (e) => { e.preventDefault(); wsSend({ t: 'g', a: act }); }); ctrl.appendChild(b);
+      });
+    } else if (g.type === 'chess') {
+      if (g.seats && (g.seats.w === me || g.seats.b === me)) { const b = mk('button', 'glossy-red-btn modal-action-btn', '🏳️ Resign'); b.type = 'button'; b.onclick = () => { if (confirm('Resign this game?')) wsSend({ t: 'g', a: 'resign' }); }; ctrl.appendChild(b); }
+      else ctrl.appendChild(mk('div', 'spectate-note', '👀 Spectating'));
+    } else if (potato) buildPotatoUi();
+  }
+
+  /* hot potato */
+  function buildPotatoUi() {
+    const v = $('potatoView'); v.innerHTML = '';
+    v.appendChild(mk('div', 'potato-emoji', '🥔')); v.appendChild(mk('div', '', '')).id = 'potatoHolder';
+    v.appendChild(mk('div', 'potato-timer', '10.0')).id = 'potatoTimer';
+    const inp = mk('input', 'potato-input'); inp.id = 'potatoInput'; inp.placeholder = 'type "pass" and send'; inp.autocomplete = 'off';
+    const btn = mk('button', 'glossy-blue-btn modal-action-btn', 'Send'); btn.type = 'button';
+    const go = () => {
+      const t = inp.value.trim().toLowerCase();
+      if (!G || G.holder !== me) { toast("You don't have the potato!"); inp.value = ''; return; }
+      if (t !== 'pass') { inp.classList.add('bad'); setTimeout(() => inp.classList.remove('bad'), 450); return; }
+      inp.value = ''; wsSend({ t: 'g', a: 'pass' });
+    };
+    btn.onclick = go; inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+    const row = mk('div', ''); row.style.cssText = 'display:flex;gap:8px;align-items:center'; row.append(inp, btn); v.appendChild(row);
+    v.appendChild(mk('div', '', '')).id = 'potatoAlive'; v.appendChild(mk('div', 'potato-log', '')).id = 'potatoLog';
+  }
+  function renderPotato(g) {
+    if (!$('potatoHolder')) buildPotatoUi();
+    $('potatoHolder').textContent = g.over ? '' : (g.holder === me ? '🔥 YOU have the potato! Type "pass"!' : `${g.holder} has the potato!`);
+    $('potatoTimer').textContent = g.over ? '💥' : g.left.toFixed(1) + 's';
+    $('potatoAlive').textContent = 'Still in: ' + g.alive.join(', ');
+    $('potatoLog').innerHTML = ''; g.log.forEach((l) => $('potatoLog').appendChild(mk('div', '', l)));
+    const inp = $('potatoInput'); if (inp) inp.disabled = !!g.over;
+  }
+
+  function renderGame() {
+    const g = G; if (!g) return;
+    const st = $('gameStatus'); st.classList.toggle('over', !!g.over);
+    if (g.over) { st.textContent = '🏆 ' + g.over.text; }
+    else if (g.type === 'chess') {
+      const turnName = g.turn === 'w' ? g.seats.w : g.seats.b;
+      st.textContent = `${g.seats.w} ⚪ vs ${g.seats.b} ⚫ • ${turnName === me ? 'YOUR TURN' : turnName + "'s turn"}${g.check ? ' • CHECK!' : ''}`;
+    } else if (g.type === 'tetris') {
+      st.textContent = `${g.turn === me ? '🧱 YOUR TURN!' : g.turn + "'s turn"} • Score ${g.score} • Lines ${g.lines} • Next: ${g.next}`;
+    } else if (g.type === 'megaworm') {
+      const e = g.ents.find((x) => x.n === me);
+      st.textContent = g.cd > 0 ? `Get ready... ${g.cd}` : (g.worm === me ? '🪱 YOU are the MEGAWORM - eat everyone!' : e && !e.alive ? '💀 You got eaten - watching' : `🪱 ${g.worm} is the Megaworm - RUN!`) + ` • ⏱ ${g.left}s`;
+    } else if (g.type === 'shooter') {
+      const e = g.ents.find((x) => x.n === me);
+      st.textContent = g.cd > 0 ? `Get ready... ${g.cd}` : `${e ? (e.alive ? '❤️'.repeat(e.hp) : '💀 you are out') : 'spectating'} • ${g.ents.filter((x) => x.alive).length} alive • ⏱ ${g.left}s`;
+    } else if (g.type === 'hotpotato') st.textContent = g.holder === me ? '🔥 You have it!' : '🥔 Hot Potato';
+    const ctrl = $('gameControls');
+    if (g.type === 'tetris') ctrl.querySelectorAll('.tet-btn').forEach((b) => b.classList.toggle('disabled', g.turn !== me || !!g.over));
+    if (g.type === 'chess') drawChess(g); else if (g.type === 'tetris') drawTetris(g);
+    else if (g.type === 'megaworm' || g.type === 'shooter') drawArena(g); else if (g.type === 'hotpotato') renderPotato(g);
+  }
+
+  /* drawing helpers */
+  function drawBall(x, y, r, name, fx, fy, o) {
+    const c = gctx; o = o || {};
+    c.save(); c.globalAlpha = o.alpha == null ? 1 : o.alpha;
+    c.fillStyle = userCss(name, -22); c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+    c.fillStyle = userCss(name, 10); c.beginPath(); c.arc(x - r * 0.06, y - r * 0.12, r * 0.93, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.28)'; c.beginPath(); c.ellipse(x - r * 0.2, y - r * 0.55, r * 0.5, r * 0.22, -0.4, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#000'; const ex = (fx || 0) * r * 0.16, ey = (fy || 0) * r * 0.1, bw = r * 0.2, bh = r * 0.5;
+    [[-0.3, 0.02], [0.28, -0.04]].forEach(([ox, oy], i) => { c.beginPath(); c.save(); c.translate(x + ox * r + ex, y + (oy + 0.12) * r + ey); c.rotate(i ? 0.08 : -0.08); c.roundRect ? c.roundRect(-bw / 2, -bh / 2, bw, bh, bw / 2) : c.rect(-bw / 2, -bh / 2, bw, bh); c.fill(); c.restore(); });
+    if (o.ring) { c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, r + 3, 0, Math.PI * 2); c.stroke(); }
+    c.restore();
+    if (o.label) { c.fillStyle = '#0f172a'; c.font = 'bold 13px sans-serif'; c.textAlign = 'center'; c.fillText(name, x, y - r - 8); }
+  }
+  function arenaBg(g) {
+    const c = gctx, W = gcv.width;
+    const grad = c.createLinearGradient(0, 0, 0, W); grad.addColorStop(0, '#f2f7ff'); grad.addColorStop(1, '#cfe0f7'); c.fillStyle = grad; c.fillRect(0, 0, W, W);
+    c.strokeStyle = 'rgba(80,120,190,.18)'; c.lineWidth = 1;
+    for (let i = 0; i <= W; i += 40) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i, W); c.stroke(); c.beginPath(); c.moveTo(0, i); c.lineTo(W, i); c.stroke(); }
+  }
+  function drawArena(g) {
+    const c = gctx; arenaBg(g);
+    if (g.type === 'megaworm') {
+      const worm = g.ents.find((e) => e.n === g.worm);
+      if (worm && worm.alive) {
+        for (let i = g.trail.length - 1; i >= 0; i--) { const k = 1 - i / (g.trail.length + 6); drawBall(g.trail[i][0], g.trail[i][1], worm.r * (0.45 + 0.5 * k), g.worm, 0, 0, { alpha: 0.9 }); }
+      }
+      g.ents.forEach((e) => { if (!e.alive || e.n === g.worm) return; drawBall(e.x, e.y, e.r, e.n, e.fx, e.fy, { label: true, ring: e.n === me }); });
+      if (worm && worm.alive) {
+        drawBall(worm.x, worm.y, worm.r, g.worm, worm.fx, worm.fy, { label: true, ring: g.worm === me });
+        c.fillStyle = '#b91c1c'; c.beginPath(); c.ellipse(worm.x + worm.fx * worm.r * 0.3, worm.y + worm.r * 0.55, worm.r * 0.35, worm.r * 0.14, 0, 0, Math.PI * 2); c.fill();
+      }
+    } else {
+      g.bullets.forEach((b) => { c.fillStyle = '#f59e0b'; c.strokeStyle = '#92400e'; c.lineWidth = 2; c.beginPath(); c.arc(b[0], b[1], 5, 0, Math.PI * 2); c.fill(); c.stroke(); });
+      g.ents.forEach((e) => {
+        if (!e.alive) return;
+        drawBall(e.x, e.y, 16, e.n, e.fx, e.fy, { label: true, ring: e.n === me });
+        c.strokeStyle = '#111'; c.lineWidth = 3; c.beginPath(); c.moveTo(e.x + e.fx * 16, e.y + e.fy * 16); c.lineTo(e.x + e.fx * 28, e.y + e.fy * 28); c.stroke();
+        c.fillStyle = '#ef4444'; c.fillRect(e.x - 18, e.y + 22, 36 * (e.hp / 3), 5); c.strokeStyle = '#111'; c.lineWidth = 1; c.strokeRect(e.x - 18, e.y + 22, 36, 5);
+      });
+    }
+    if (g.cd > 0) { c.fillStyle = 'rgba(15,23,42,.45)'; c.fillRect(0, 0, 560, 560); c.fillStyle = '#fff'; c.font = 'bold 120px sans-serif'; c.textAlign = 'center'; c.fillText(String(g.cd), 280, 320); }
+  }
+  const TCOL = ['#000', '#38bdf8', '#facc15', '#a855f7', '#22c55e', '#ef4444', '#3b82f6', '#f97316'];
+  const TKEYS = ['I', 'O', 'T', 'S', 'Z', 'J', 'L'];
+  function drawTetris(g) {
+    const c = gctx; c.fillStyle = '#10203c'; c.fillRect(0, 0, 300, 600);
+    c.strokeStyle = 'rgba(255,255,255,.07)'; for (let i = 1; i < 10; i++) { c.beginPath(); c.moveTo(i * 30, 0); c.lineTo(i * 30, 600); c.stroke(); } for (let i = 1; i < 20; i++) { c.beginPath(); c.moveTo(0, i * 30); c.lineTo(300, i * 30); c.stroke(); }
+    const cell = (r, col, color) => { c.fillStyle = color; c.fillRect(col * 30 + 1, r * 30 + 1, 28, 28); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(col * 30 + 1, r * 30 + 1, 28, 8); };
+    g.board.forEach((row, r) => row.forEach((v, col) => { if (v) cell(r, col, TCOL[v]); }));
+    if (g.piece) g.piece.cells.forEach(([r, col]) => { if (r >= 0) cell(r, col, TCOL[TKEYS.indexOf(g.piece.k) + 1]); });
+    if (g.turn === me && !g.over) { c.strokeStyle = '#facc15'; c.lineWidth = 6; c.strokeRect(3, 3, 294, 594); }
+  }
+  const GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
+  function chessFlip(g) { return g.seats && g.seats.b === me; }
+  function drawChess(g) {
+    const c = gctx, S = 60, flip = chessFlip(g);
+    const pos = (i) => { let r = i >> 3, col = i & 7; if (flip) { r = 7 - r; col = 7 - col; } return [col * S, r * S]; };
+    for (let i = 0; i < 64; i++) {
+      const [x, y] = pos(i), light = ((i >> 3) + (i & 7)) % 2 === 0;
+      c.fillStyle = light ? '#e4edfb' : '#6f93c8'; c.fillRect(x, y, S, S);
+    }
+    if (g.last) g.last.forEach((i) => { const [x, y] = pos(i); c.fillStyle = 'rgba(250,204,21,.45)'; c.fillRect(x, y, S, S); });
+    if (chessSel >= 0) { const [x, y] = pos(chessSel); c.fillStyle = 'rgba(34,197,94,.5)'; c.fillRect(x, y, S, S); g.legal.forEach((s) => { const [f, t] = s.split('-').map(Number); if (f === chessSel) { const [tx, ty] = pos(t); c.fillStyle = 'rgba(34,197,94,.65)'; c.beginPath(); c.arc(tx + S / 2, ty + S / 2, 10, 0, Math.PI * 2); c.fill(); } }); }
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '46px "Segoe UI Symbol","Apple Symbols",serif';
+    g.board.forEach((p, i) => {
+      if (!p) return; const [x, y] = pos(i), white = p === p.toUpperCase(), ch = GLYPH[p.toLowerCase()] + '︎';
+      c.lineWidth = 3; c.strokeStyle = white ? '#0f172a' : '#e2e8f0'; c.strokeText(ch, x + S / 2, y + S / 2 + 3); c.fillStyle = white ? '#fff' : '#0f172a'; c.fillText(ch, x + S / 2, y + S / 2 + 3);
+    });
+    if (g.check) { const k = g.turn === 'w' ? 'K' : 'k', i = g.board.indexOf(k); if (i >= 0) { const [x, y] = pos(i); c.strokeStyle = '#ef4444'; c.lineWidth = 4; c.strokeRect(x + 2, y + 2, S - 4, S - 4); } }
+    c.textBaseline = 'alphabetic';
+  }
+  gcv.addEventListener('pointerdown', (e) => {
+    if (!G || G.type !== 'chess' || G.over) return;
+    const turnName = G.turn === 'w' ? G.seats.w : G.seats.b; if (turnName !== me) return;
+    const r = gcv.getBoundingClientRect(), S = r.width / 8;
+    let col = Math.floor((e.clientX - r.left) / S), row = Math.floor((e.clientY - r.top) / S);
+    if (chessFlip(G)) { col = 7 - col; row = 7 - row; }
+    const sq = row * 8 + col;
+    if (chessSel >= 0 && G.legal.includes(`${chessSel}-${sq}`)) { wsSend({ t: 'g', a: 'move', from: chessSel, to: sq, promo: 'q' }); chessSel = -1; sound('pop'); }
+    else if (G.legal.some((s) => s.startsWith(sq + '-'))) chessSel = sq; else chessSel = -1;
+    drawChess(G);
+  });
+
+  /* keyboard for games (desktop) */
+  function kbDir() {
+    let x = 0, y = 0;
+    if (keys.has('arrowleft') || keys.has('a')) x -= 1; if (keys.has('arrowright') || keys.has('d')) x += 1;
+    if (keys.has('arrowup') || keys.has('w')) y -= 1; if (keys.has('arrowdown') || keys.has('s')) y += 1;
+    const l = Math.hypot(x, y) || 1; setDir(x / l, y / l);
+  }
+  document.addEventListener('keydown', (e) => {
+    if (!gameOpen || !G || G.over || (document.activeElement && document.activeElement.tagName === 'INPUT')) return;
+    const k = e.key.toLowerCase();
+    if (G.type === 'tetris') {
+      const map = { arrowleft: 'left', arrowright: 'right', arrowup: 'rot', arrowdown: 'down', ' ': 'drop' };
+      if (map[k]) { e.preventDefault(); wsSend({ t: 'g', a: map[k] }); } return;
+    }
+    if (G.type === 'megaworm' || G.type === 'shooter') {
+      if (k === ' ' || k === 'enter') { e.preventDefault(); if (G.type === 'shooter') wsSend({ t: 'g', a: 'shoot' }); return; }
+      if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'w', 'a', 's', 'd'].includes(k)) { e.preventDefault(); if (!keys.has(k)) { keys.add(k); kbDir(); } }
+    }
+  });
+  document.addEventListener('keyup', (e) => { const k = e.key.toLowerCase(); if (keys.delete(k)) kbDir(); });
+
+  /* ---------------- events ---------------- */
+  function bind() {
+    $('loginTab').onclick = () => switchAuth('login'); $('signupTab').onclick = () => switchAuth('signup');
+    $('authSubmitBtn').onclick = submitAuth;
+    ['usernameInput', 'passwordInput'].forEach((id) => $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') submitAuth(); }));
+    $('openSettingsBtn').onclick = () => { sound('chime'); setScreen('settingsScreen'); };
+    $('backToChatBtn').onclick = () => { sound('pop'); setScreen('chatScreen'); };
+    bindExt();
+    $('sendMessageBtn').onclick = sendText;
+    chatInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendText(); });
+    $('replyCancelBtn').onclick = clearReply;
+    $('plusBtn').addEventListener('click', (e) => { e.stopPropagation(); plusMenu.classList.toggle('open'); });
+    document.addEventListener('click', (e) => { if (!plusMenu.contains(e.target) && e.target !== $('plusBtn')) closePlus(); });
+    $('menuFunBtn').addEventListener('click', (e) => { e.stopPropagation(); const o = funList.classList.toggle('open'); $('menuFunBtn').setAttribute('aria-expanded', String(o)); $('funArrow').textContent = o ? '▴' : '▾'; });
+    document.querySelectorAll('[data-fun]').forEach((b) => b.addEventListener('click', () => funAction(b.dataset.fun)));
+    $('menuFileBtn').onclick = () => { closePlus(); $('filePickerInput').click(); };
+    $('filePickerInput').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; if (f) { attachFile(f); e.target.value = ''; } });
+    $('menuPowersBtn').onclick = () => { closePlus(); powersModal(); };
+    $('menuStickerBtn').onclick = () => { closePlus(); stickerModal(); };
+    $('menuSpoilerBtn').onclick = () => { closePlus(); spoilerModal(); };
+    $('menuPollBtn').onclick = () => { closePlus(); pollModal(); };
+    $('micBtn').onclick = toggleMic;
+    $('closeModalBtn').onclick = closeModal; $('modalBackdrop').addEventListener('click', (e) => { if (e.target === $('modalBackdrop')) closeModal(); });
+    $('gameHideBtn').onclick = () => { gameOpen = false; gameScreen.classList.remove('open'); setDir(0, 0); updateBanner(); };
+    $('gameBanner').onclick = () => { if (G) { buildGameUi(G); openGame(); renderGame(); } };
+
+    // chat draw toolbar
+    const wheel = $('chatDrawWheel');
+    wheel.addEventListener('pointerdown', (e) => { chatWheelDrag = true; wheel.setPointerCapture(e.pointerId); const p = readWheel(wheel, e.clientX, e.clientY); chatHue = p.hue; chatSat = p.sat; setScrollMode(false); drawWheel(wheel, chatHue, chatSat, 52); });
+    wheel.addEventListener('pointermove', (e) => { if (!chatWheelDrag) return; const p = readWheel(wheel, e.clientX, e.clientY); chatHue = p.hue; chatSat = p.sat; drawWheel(wheel, chatHue, chatSat, 52); });
+    wheel.addEventListener('pointerup', () => { chatWheelDrag = false; }); wheel.addEventListener('pointercancel', () => { chatWheelDrag = false; });
+    $('chatPenBtn').onclick = () => setScrollMode(false); $('chatScrollBtn').onclick = () => setScrollMode(true); $('closeChatDrawBtn').onclick = () => setDrawActive(false);
+
+    // settings
+    $('pfpUploadInput').addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      try { wsSend({ t: 'pfp', data: await resizeAvatar(f) }); $('settingsBanner').textContent = 'Profile picture updated for everyone.'; } catch (err) { toast("Couldn't read that image."); }
+      e.target.value = '';
+    });
+    const sw = $('settingsColorWheel'); let drag = false;
+    const pickColor = (e, now) => { const p = readWheel(sw, e.clientX, e.clientY), u = users[me]; if (u) setMyColor(p.hue, p.sat, u.l, now); };
+    sw.addEventListener('pointerdown', (e) => { drag = true; sw.setPointerCapture(e.pointerId); pickColor(e); });
+    sw.addEventListener('pointermove', (e) => { if (drag) pickColor(e); });
+    const endDrag = (e) => { if (drag) { drag = false; pickColor(e, true); $('settingsBanner').textContent = 'Everyone now sees your bubbles as ' + $('bubbleHexValue').textContent + '.'; } };
+    sw.addEventListener('pointerup', endDrag); sw.addEventListener('pointercancel', () => { drag = false; });
+    $('brightnessSlider').addEventListener('input', (e) => { const u = users[me]; if (u) setMyColor(u.h, u.s, +e.target.value); });
+    document.querySelectorAll('.theme-choice').forEach((b) => b.addEventListener('click', () => { settings.theme = b.dataset.theme; applyTheme(); saveSettings(); }));
+    $('sfxToggle').onchange = (e) => { settings.sound = e.target.checked; saveSettings(); };
+    $('timestampsToggle').onchange = (e) => { settings.timestamps = e.target.checked; applyToggles(); saveSettings(); };
+    $('autoScrollToggle').onchange = (e) => { settings.autoScroll = e.target.checked; saveSettings(); };
+    $('compactToggle').onchange = (e) => { settings.compact = e.target.checked; applyToggles(); saveSettings(); };
+    $('resetSettingsBtn').onclick = () => {
+      settings = { theme: 'retro-light', sound: true, timestamps: true, autoScroll: true, compact: false }; saveSettings(); applyTheme(); applyToggles();
+      setMyColor(Math.floor(Math.random() * 360), 78, 54, true); $('settingsBanner').textContent = 'Settings reset (new random bubble color).';
+    };
+  }
+
+    /* =====================================================================
+     EXT CORE: group settings, display transforms, hold screens, logout
+     ===================================================================== */
+  let GS = {
+    groupName: 'The group of {n} idiots', loginTitle: 'Retro SMS', welcome: '', approval: true, showCrown: false, orbs: true,
+    bg: { mode: 'preset', preset: 'frutiger', c1: '#e6eefb', c2: '#c6d5ee', image: '' }, headerC1: '#6d9ed9', headerC2: '#163563',
+    bubbleStyle: 'glossy', font: 'system', soundPack: 'retro', stickers: '🔥,😂,💀,👑,👾,🎉,💯,😎,🤡,🥔,🪱,💩',
+    bombVotes: 5, clearPercent: 70, gameVotes: 3, fxCooldown: 6, disabledGames: [], disabledFx: [], chaosOn: true, boredomMins: 0, boredomReal: false
+  };
+  const POWER_INFO = { nocd: ['🚫⏱️', 'No effect cooldown', 'Passive: your nudges, flashbangs etc have no cooldown.'], curse: ['🔮', 'Curse someone', 'Their messages are cursed for 60s.'], lightning: ['⚡', 'Lightning strike', 'Zap someone\'s last message.'], ufo: ['🛸', 'UFO abduction', 'Abduct someone\'s last message.'], silence: ['🔇', 'Silence someone', 'They cannot talk for 60s.'], snipe: ['🎯', 'Snipe a message', 'Long-press any message to delete it.'], chaos: ['🎪', 'Random chaos', 'Triggers a random temporary chaos event.'], railgun: ['🔫', 'Railgun', 'REALLY deletes all of one person\'s messages.'] };
+  let MYP = {};
+  function setPowers(p) { MYP = p || {}; $('menuPowersBtn').hidden = !Object.keys(MYP).length; }
+  function powersModal() {
+    openModal('⚡ My powers', (c) => {
+      let target = '', style = 'random';
+      const others = Object.keys(users).filter((n) => n !== me && n !== adminName);
+      const tg = mk('select', 'modal-input'); others.forEach((n) => { const o = mk('option', '', n); o.value = n; tg.appendChild(o); }); tg.onchange = () => { target = tg.value; }; target = others[0] || '';
+      const cs = mk('select', 'modal-input'); ['random', 'pirate', 'uwu', 'caps', 'reverse', 'emoji', 'shakespeare'].forEach((n) => { const o = mk('option', '', n); o.value = n; cs.appendChild(o); }); cs.onchange = () => { style = cs.value; };
+      const hasT = ['curse', 'lightning', 'ufo', 'silence', 'railgun'].some((k) => MYP[k]);
+      if (hasT) { c.appendChild(mk('div', 'settings-desc', 'Target')); c.appendChild(tg); }
+      if (MYP.curse) { c.appendChild(mk('div', 'settings-desc', 'Curse style')); c.appendChild(cs); }
+      Object.keys(MYP).forEach((k) => {
+        const [em, name, desc] = POWER_INFO[k] || ['⚡', k, ''];
+        const left = MYP[k] < 0 ? '∞' : MYP[k];
+        const r = mk('div', 'power-row'); r.appendChild(mk('div', 'power-info', `${em} ${name} (${left})\n${desc}`));
+        if (k !== 'nocd' && k !== 'snipe') { const b = mk('button', 'glossy-blue-btn adm-btn', 'Use'); b.type = 'button'; b.onclick = () => { if (['curse', 'lightning', 'ufo', 'silence', 'railgun'].includes(k) && !target) return toast('Pick a target'); const go = () => { wsSend({ t: 'power', key: k, target, style }); closeModal(); }; if (k === 'railgun') confirmBox('This REALLY deletes all of ' + target + "'s messages. Sure?", 'Fire', go); else go(); }; r.appendChild(b); }
+        c.appendChild(r);
+      });
+    });
+  }
+  let isAdmin = false, adminName = 'KurtBustMaster', ADM = null, fxActive = [], iAmMuted = false;
+  const BG_PRESETS = {
+    frutiger: '', sunset: 'linear-gradient(180deg,#ffd6a5,#ff8fab)', ocean: 'linear-gradient(180deg,#a8edea,#4a90e2)',
+    mint: 'linear-gradient(180deg,#e0ffe8,#7ad9a5)', night: 'linear-gradient(180deg,#1b1f4b,#0a0c24)',
+    y2k: 'linear-gradient(135deg,#ff9ff3,#54a0ff,#feca57)', grape: 'linear-gradient(180deg,#e0c3fc,#8ec5fc)', lava: 'linear-gradient(180deg,#ff9a9e,#fad0c4)'
+  };
+
+  function mergeGS(s) {
+    if (!s) return;
+    GS = Object.assign({}, GS, s);
+    GS.bg = Object.assign({ mode: 'preset', preset: 'frutiger', c1: '#e6eefb', c2: '#c6d5ee', image: '' }, s.bg || {});
+  }
+  function applyGS() {
+    const b = document.body;
+    ['bs-flat', 'bs-pixel', 'ft-comic', 'ft-mono', 'ft-serif', 'ft-rounded'].forEach((c) => b.classList.remove(c));
+    if (GS.bubbleStyle && GS.bubbleStyle !== 'glossy') b.classList.add('bs-' + GS.bubbleStyle);
+    if (GS.font && GS.font !== 'system') b.classList.add('ft-' + GS.font);
+    const tb = document.querySelector('.auth-title-bar'); if (tb) tb.textContent = GS.loginTitle || 'Retro SMS';
+    const orbs = document.querySelector('.bg-orbs'); if (orbs) orbs.style.display = GS.orbs ? '' : 'none';
+    let bg = '';
+    if (GS.bg.mode === 'gradient') bg = `linear-gradient(180deg,${GS.bg.c1},${GS.bg.c2})`;
+    else if (GS.bg.mode === 'image' && GS.bg.image) bg = `center / cover no-repeat url("${GS.bg.image}")`;
+    else bg = BG_PRESETS[GS.bg.preset] || '';
+    $('chatViewport').style.background = bg;
+    $('chatViewport').classList.toggle('custom-bg', !!bg);
+    const h = document.querySelector('.top-header');
+    h.style.background = (GS.headerC1 === '#6d9ed9' && GS.headerC2 === '#163563') ? '' : `linear-gradient(to bottom, ${GS.headerC1} 0%, ${GS.headerC2} 100%)`;
+    const pin = $('welcomePin'); pin.textContent = GS.welcome ? '📌 ' + GS.welcome : ''; pin.hidden = !GS.welcome;
+    document.querySelectorAll('[data-fun]').forEach((btn) => {
+      const k = btn.dataset.fun;
+      btn.hidden = (GS.disabledFx || []).includes(k) || (k === 'votegame' && (GS.disabledGames || []).length >= 5);
+    });
+    updateTitle();
+  }
+  function applyInit(x) {
+    x = x || {};
+    mergeGS(x.settings); isAdmin = !!x.admin; if (x.adminName) adminName = x.adminName;
+    $('adminBtn').hidden = !isAdmin;
+    iAmMuted = x.muted !== null && x.muted !== undefined;
+    setPowers(x.powers); applyGS(); setFx(x.fx || []);
+  }
+
+  /* ---------------- display transforms ---------------- */
+  const fxFind = (k) => fxActive.find((x) => x.kind === k);
+  function dispName(n) {
+    let o = n;
+    const an = fxFind('anon'), sc = fxFind('scramble');
+    if (an && an.params.map && an.params.map[n]) return an.params.map[n];
+    if (sc && sc.params.map && sc.params.map[n]) o = sc.params.map[n];
+    if (GS.showCrown && n === adminName) o = '👑 ' + o;
+    const t = users[n] && users[n].title; if (t) o += ' [' + t + ']';
+    return o;
+  }
+  function seeded(id) { let s = (Number(id) || 1) * 2654435761 % 4294967296; return () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; }; }
+  const CURSES = {
+    pirate: (t) => t.replace(/\byou\b/gi, 'ye').replace(/\bmy\b/gi, 'me').replace(/\bhello\b|\bhi\b|\bhey\b/gi, 'ahoy').replace(/\byes\b/gi, 'aye').replace(/\bis\b/gi, 'be').replace(/\bfriend\b/gi, 'matey').replace(/\bthe\b/gi, "th'") + ' Arrr! 🏴‍☠️',
+    uwu: (t) => t.replace(/[rl]/g, 'w').replace(/[RL]/g, 'W').replace(/n([aeiou])/g, 'ny$1') + ' uwu',
+    caps: (t) => t.toUpperCase() + '!!!',
+    reverse: (t) => Array.from(t).reverse().join(''),
+    emoji: (t) => t.split(' ').map((w, i) => w + ' ' + ['😂', '💀', '🔥', '🤡', '🥔', '👾'][i % 6]).join(' '),
+    shakespeare: (t) => 'Hark! ' + t.replace(/\byou\b/gi, 'thou').replace(/\byour\b/gi, 'thy').replace(/\bare\b/gi, 'art').replace(/\bis\b/gi, 'be') + ', forsooth!'
+  };
+  function tx(text, user, id) {
+    let t = String(text == null ? '' : text);
+    const c = fxFind('curse');
+    if (c && CURSES[c.params.style] && (!c.params.target || c.params.target === user)) t = CURSES[c.params.style](t);
+    if (fxFind('typo')) {
+      const r = seeded(id);
+      t = t.split(' ').map((w) => { if (w.length > 3 && r() < 0.5) { const i = 1 + Math.floor(r() * (w.length - 2)); return w.slice(0, i) + w[i + 1] + w[i] + w.slice(i + 2); } return w; }).join(' ');
+    }
+    return t;
+  }
+  function refreshMeta() {
+    msgData.forEach((m, id) => { const n = nodes.get(id); const t = n && n.querySelector && n.querySelector('.meta-text'); if (t) t.textContent = metaText(m); });
+  }
+  function rerenderAll() {
+    msgData.forEach((m, id) => {
+      if (m.kind === 'sys' || m.kind === 'votecard') return;
+      const old = nodes.get(id); if (!old || !old.parentNode) return;
+      const n = buildNode(m); nodes.set(id, n); old.replaceWith(n);
+    });
+    queueLayout();
+  }
+
+  /* ---------------- timed fx (state from server) ---------------- */
+  const sigOf = (list) => JSON.stringify(list.filter((x) => ['curse', 'typo', 'scramble', 'anon'].includes(x.kind)).map((x) => [x.kind, x.params]));
+  const BODY_FX = ['clown', 'disco', 'giant', 'tiny', 'slippery', 'zerog'];
+  function setFx(list) {
+    const before = sigOf(fxActive);
+    fxActive = list || [];
+    const kinds = new Set(fxActive.map((x) => x.kind));
+    BODY_FX.forEach((k) => document.body.classList.toggle('cx-' + k, kinds.has(k)));
+    layerSet('soap', kinds.has('soap'), startSoap, stopSoap);
+    layerSet('ballpit', kinds.has('ballpit'), startBallpit, stopBallpit);
+    layerSet('catwalk', kinds.has('catwalk'), startCat, stopCat);
+    layerSet('disco', kinds.has('disco'), startDisco, stopDisco);
+    if (before !== sigOf(fxActive)) { rerenderAll(); refreshMeta(); }
+    if (isAdmin) renderAdmin();
+  }
+  const layersOn = {};
+  function layerSet(name, on, start, stop) { if (on && !layersOn[name]) { layersOn[name] = true; start(); } else if (!on && layersOn[name]) { layersOn[name] = false; stop(); } }
+
+  /* ---------------- hold screens ---------------- */
+  function showHold(icon, title, text) { $('holdIcon').textContent = icon; $('holdTitle').textContent = title; $('holdText').textContent = text; $('holdScreen').hidden = false; }
+  function hideHold() { $('holdScreen').hidden = true; }
+
+  /* ---------------- logout ---------------- */
+  function confirmBox(text, okLabel, fn, heading) {
+    openModal(heading || 'Are you sure?', (c) => {
+      c.appendChild(mk('div', 'adm-confirm', text));
+      const row = mk('div', 'modal-btn-row');
+      const cancel = mk('button', 'glossy-silver-btn modal-action-btn', 'Cancel'); cancel.type = 'button'; cancel.onclick = closeModal;
+      const ok = mk('button', 'glossy-red-btn modal-action-btn', okLabel); ok.type = 'button'; ok.onclick = () => { closeModal(); fn(); };
+      row.append(cancel, ok); c.appendChild(row);
+    });
+  }
+  function doLogout() { if (rec && rec.state === 'recording') { recDiscard = true; rec.stop(); } LS.del(TOKEN_KEY); location.reload(); }
+
+  /* ---------------- server messages ---------------- */
+  function extHandle(m) {
+    switch (m.t) {
+      case 'hello': mergeGS(m.settings); applyGS(); break;
+      case 'settings': mergeGS(m.settings); applyGS(); if (isAdmin) renderAdmin(); break;
+      case 'pending': showHold('⏳', 'Waiting for the admin', 'Waiting for the admin to let you in. Keep this page open, you will enter automatically once approved.'); break;
+      case 'waitAdmin': showHold('🛡️', 'Waiting for approval', 'The admin has been asked to approve this login. This times out in 2 minutes.'); break;
+      case 'kicked': {
+        const why = { banned: 'You were banned.', kicked: 'You were kicked.', deleted: 'Your account was deleted.', 'password-reset': 'Your password was reset by the admin. Log in with the new one.' }[m.reason] || 'You were disconnected.';
+        LS.del(TOKEN_KEY); token = ''; showHold('🚪', 'Disconnected', why);
+        $('holdBackBtn').onclick = () => location.reload(); me = ''; break;
+      }
+      case 'powers': setPowers(m.powers); toast('⚡ Your powers changed', 'chime'); break;
+      case 'muted': iAmMuted = m.until !== null; toast(m.until === null ? '🔊 You can talk again!' : '🔇 You have been muted by the admin.'); break;
+      case 'renamed': me = m.name; refreshUsersUi(); break;
+      case 'fxState': setFx(m.list || []); break;
+      case 'chaos': onChaos(m); break;
+      case 'purge': onPurge(m); break;
+      case 'strokesSet': strokes = (m.strokes || []).map((s) => ({ sid: s.sid, u: s.u, c: s.c, w: s.w, p: s.p })); strokeMap.clear(); strokes.forEach((s) => strokeMap.set(s.sid, s)); recomputeDrawMax(); drawLayerKey = ''; layoutDrawLayer(); break;
+      case 'defused': onDefused(m); break;
+      case 'bombsEnd': bombsClear(); break;
+      case 'admData': ADM = m.data; onAdmData(); break;
+      case 'admAlert': onAdmAlert(m); break;
+      default: break;
+    }
+  }
+
+  function bindExt() {
+    $('logoutBtn').onclick = () => confirmBox("Log out? You'll need your password to get back in.", 'Log out', doLogout, 'Log out?');
+    $('holdBackBtn').onclick = () => { hideHold(); pendingAuth = null; if (ws) { try { ws.close(); } catch (e) { /* ignore */ } } };
+    $('adminBtn').onclick = () => { sound('chime'); setScreen('adminScreen'); renderAdmin(); };
+    $('admBackBtn').onclick = () => setScreen('chatScreen');
+  }
+
+  /* =====================================================================
+     EXT ADMIN: panel (requests, users, log, group, chaos, tools) + alerts
+     ===================================================================== */
+  let admTab = 'req';
+  const ADM_TABS = [['req', '🔔 Requests'], ['users', '👥 Users'], ['log', '📜 Log'], ['group', '🎨 Group'], ['chaos', '☠️ Chaos'], ['tools', '🧰 Tools']];
+  const A = (a, extra) => wsSend(Object.assign({ t: 'adm', a }, extra || {}));
+  function abtn(label, fn, cls) { const b = mk('button', (cls || 'glossy-silver-btn') + ' adm-btn', label); b.type = 'button'; b.onclick = fn; return b; }
+  const box = (title, desc) => { const b = mk('section', 'settings-box adm-box'); if (title) b.appendChild(mk('div', 'settings-label', title)); if (desc) b.appendChild(mk('div', 'settings-desc', desc)); return b; };
+  const rowOf = (...els) => { const r = mk('div', 'adm-row'); els.forEach((e) => e && r.appendChild(e)); return r; };
+  function toggleEl(checked, onchange) {
+    const l = mk('label', 'glossy-switch'), i = mk('input'); i.type = 'checkbox'; i.checked = !!checked; i.onchange = () => onchange(i.checked);
+    l.append(i, mk('span', 'glossy-switch-track')); return l;
+  }
+  function labeled(text, input) { const l = mk('label', 'adm-field'); l.appendChild(mk('span', 'adm-flabel', text)); l.appendChild(input); return l; }
+  function inputEl(value, ph, type) { const i = mk('input', 'modal-input'); i.type = type || 'text'; i.value = value == null ? '' : value; if (ph) i.placeholder = ph; return i; }
+  function selectEl(opts, value) { const s = mk('select', 'modal-input'); opts.forEach(([v, t]) => { const o = mk('option', '', t); o.value = v; s.appendChild(o); }); s.value = value; return s; }
+  const fmtDT = (ts) => { const d = new Date(ts); return d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }); };
+  const userNames = () => (ADM ? ADM.users.filter((u) => u.status === 'active').map((u) => u.name) : Object.keys(users));
+
+  function onAdmData() {
+    const pend = ADM.users.filter((u) => u.status === 'pending').length + ADM.holds.length;
+    const bdg = $('adminBadge'); bdg.textContent = pend; bdg.hidden = !pend;
+    if (!ADM._seen) { ADM._seen = true; if (pend) toast(`🛡️ ${pend} waiting for you in the admin panel`, 'chime'); }
+    mergeGS(ADM.settings);
+    syncIntruder();
+    syncSignupAlerts();
+    renderAdmin();
+  }
+  function renderAdmin() {
+    if (!isAdmin || !$('adminScreen').classList.contains('active')) return;
+    const tabs = $('admTabs'), body = $('admBody');
+    tabs.innerHTML = '';
+    const pend = ADM ? ADM.users.filter((u) => u.status === 'pending').length + ADM.holds.length : 0;
+    ADM_TABS.forEach(([k, label]) => { const b = mk('button', (admTab === k ? 'glossy-blue-btn' : 'glossy-silver-btn') + ' adm-tab', label + (k === 'req' && pend ? ` (${pend})` : '')); b.type = 'button'; b.onclick = () => { admTab = k; renderAdmin(); }; tabs.appendChild(b); });
+    // keep form state if user is typing in the group tab
+    if (admTab === 'group' && body.dataset.tab === 'group' && body.contains(document.activeElement) && document.activeElement.tagName !== 'BODY') return;
+    const scroll = body.dataset.tab === admTab ? $('adminScreen').scrollTop : 0;
+    body.innerHTML = ''; body.dataset.tab = admTab;
+    if (!ADM) { body.appendChild(mk('div', 'settings-desc', 'Loading...')); return; }
+    ({ req: tabReq, users: tabUsers, log: tabLog, group: tabGroup, chaos: tabChaos, tools: tabTools })[admTab](body);
+    $('adminScreen').scrollTop = scroll;
+  }
+
+  /* ---------------- requests ---------------- */
+  function tabReq(c) {
+    const gate = box('Approval gate', 'When on, new sign-ups must wait until you approve them.');
+    gate.appendChild(rowOf(mk('span', 'settings-label', 'Require approval to join'), toggleEl(GS.approval, (v) => A('settings', { patch: { approval: v } }))));
+    c.appendChild(gate);
+    const pend = ADM.users.filter((u) => u.status === 'pending');
+    const pb = box('Waiting to join (' + pend.length + ')');
+    if (!pend.length) pb.appendChild(mk('div', 'settings-desc', 'Nobody is waiting. 🎉'));
+    pend.forEach((u) => {
+      const r = rowOf(mk('b', '', u.name), abtn('Approve', () => A('approve', { name: u.name }), 'glossy-blue-btn'), abtn('Reject', () => A('reject', { name: u.name })), abtn('Ban', () => confirmBox('Ban ' + u.name + ' and their device?', 'Ban', () => A('ban', { name: u.name })), 'glossy-red-btn'));
+      pb.appendChild(r);
+    });
+    c.appendChild(pb);
+    const hb = box('Admin login attempts waiting (' + ADM.holds.length + ')', 'Someone entered your admin password on an unknown device.');
+    if (!ADM.holds.length) hb.appendChild(mk('div', 'settings-desc', 'None right now.'));
+    ADM.holds.forEach((h) => {
+      hb.appendChild(mk('div', 'adm-line', `${h.ua} - ${h.ip} - ${fmtDT(h.ts)}`));
+      hb.appendChild(rowOf(abtn('Allow', () => A('holdDecide', { id: h.id, allow: true }), 'glossy-blue-btn'), abtn('Deny', () => A('holdDecide', { id: h.id, allow: false })), abtn('Deny + block device', () => A('holdDecide', { id: h.id, allow: false, block: true }), 'glossy-red-btn')));
+    });
+    c.appendChild(hb);
+  }
+
+  /* ---------------- users ---------------- */
+  function muteModal(name) {
+    openModal('Mute ' + name, (c) => {
+      [['1 minute', 1], ['5 minutes', 5], ['30 minutes', 30], ['1 hour', 60], ['24 hours', 1440], ['Forever', 0]].forEach(([l, v]) => {
+        const b = mk('button', 'glossy-silver-btn modal-action-btn', '🔇 ' + l); b.type = 'button'; b.style.marginBottom = '6px';
+        b.onclick = () => { A('mute', { name, mins: v }); closeModal(); }; c.appendChild(b);
+      });
+    });
+  }
+  function editModal(u) {
+    openModal('Edit ' + u.name, (c) => {
+      const nn = inputEl(u.name, 'New name'), tt = inputEl(u.title, 'Title shown after the name (16 chars)'), pw = inputEl('', 'New password (optional)');
+      tt.maxLength = 16; nn.maxLength = 20;
+      c.append(labeled('Name', nn), labeled('Title', tt), labeled('Reset password', pw));
+      const save = abtn('Save', () => { A('userEdit', { name: u.name, newName: nn.value.trim(), title: tt.value, password: pw.value }); closeModal(); }, 'glossy-blue-btn');
+      c.appendChild(rowOf(save));
+      c.appendChild(rowOf(abtn('🎲 Random color', () => { A('userEdit', { name: u.name, randomColor: true }); toast('Color randomized'); }), abtn('🖼️ Remove PFP', () => { A('userEdit', { name: u.name, clearPfp: true }); toast('Profile picture removed'); })));
+      if (!u.admin) c.appendChild(rowOf(abtn('Delete account', () => { closeModal(); confirmBox('Delete the account ' + u.name + ' forever?', 'Delete', () => A('userEdit', { name: u.name, deleteAccount: true })); }, 'glossy-red-btn')));
+    });
+  }
+  function powerGrantModal(u) {
+    openModal('⚡ Powers for ' + u.name, (c) => {
+      const cur = u.powers || {}, state = {};
+      c.appendChild(mk('div', 'settings-desc', 'Tick a power and choose how many uses. Uses run out; infinity never does.'));
+      Object.keys(POWER_INFO).forEach((k) => {
+        const [em, name, desc] = POWER_INFO[k];
+        const on = cur[k] !== undefined, sel = selectEl([['-1', '∞'], ['1', '1 use'], ['3', '3 uses'], ['5', '5 uses'], ['10', '10 uses']], on ? (['-1', '1', '3', '5', '10'].includes(String(cur[k])) ? String(cur[k]) : '5') : '-1');
+        state[k] = { on, sel };
+        const row = mk('div', 'power-row');
+        const l = mk('label', 'adm-chk'); const i = mk('input'); i.type = 'checkbox'; i.checked = on; i.onchange = () => { state[k].on = i.checked; };
+        l.append(i, mk('span', '', ` ${em} ${name}`)); row.append(l, sel); c.appendChild(row);
+        c.appendChild(mk('div', 'power-desc', desc));
+      });
+      c.appendChild(rowOf(abtn('Save', () => { const out = {}; Object.keys(state).forEach((k) => { if (state[k].on) out[k] = +state[k].sel.value; }); A('grant', { name: u.name, powers: out }); closeModal(); toast('⚡ Powers saved for ' + u.name); }, 'glossy-blue-btn'), abtn('Remove all', () => { A('grant', { name: u.name, powers: {} }); closeModal(); }, 'glossy-red-btn')));
+    });
+  }
+  function tabUsers(c) {
+    const list = ADM.users.filter((u) => u.status !== 'pending');
+    list.forEach((u) => {
+      const b = box();
+      const chips = [u.admin ? '🛡️ admin' : '', u.online ? '🟢 online' : '⚪ offline', u.muted !== null ? (u.muted === 0 ? '🔇 muted forever' : '🔇 muted') : '', u.banned ? '⛔ banned' : ''].filter(Boolean).join('  ');
+      b.appendChild(rowOf(mk('b', '', u.name + (u.title ? ' [' + u.title + ']' : '')), mk('span', 'adm-chips', chips)));
+      if (!u.admin) {
+        const r = mk('div', 'adm-row wrap');
+        r.appendChild(u.muted !== null ? abtn('🔊 Unmute', () => A('unmute', { name: u.name })) : abtn('🔇 Mute', () => muteModal(u.name)));
+        r.appendChild(abtn('👢 Kick', () => A('kick', { name: u.name })));
+        r.appendChild(u.banned ? abtn('Unban', () => A('unban', { name: u.name }), 'glossy-blue-btn') : abtn('⛔ Ban', () => confirmBox('Ban ' + u.name + ' and their devices?', 'Ban', () => A('ban', { name: u.name })), 'glossy-red-btn'));
+        r.appendChild(abtn('✏️ Edit', () => editModal(u)));
+        r.appendChild(abtn('⚡ Powers' + (Object.keys(u.powers || {}).length ? ' (' + Object.keys(u.powers).length + ')' : ''), () => powerGrantModal(u)));
+        r.appendChild(abtn('🧽 Erase drawings', () => confirmBox('Erase every drawing by ' + u.name + '?', 'Erase', () => A('eraseUser', { name: u.name }))));
+        b.appendChild(r);
+      } else b.appendChild(abtn('✏️ Edit title / color', () => editModal(u)));
+      c.appendChild(b);
+    });
+    if (ADM.bans.devices || ADM.bans.names.length) c.appendChild(box('Bans', `${ADM.bans.names.length} names, ${ADM.bans.devices} devices banned. Unban a name from the list above.`));
+  }
+
+  /* ---------------- log ---------------- */
+  const RESULT = {
+    'login-ok': ['✅ logged in', 'ok'], 'signup-ok': ['🆕 signed up', 'ok'], 'signup-pending': ['⏳ signed up (waiting)', 'warn'], 'login-pending': ['⏳ tried to log in (waiting)', 'warn'],
+    'wrong-password': ['❌ wrong password', 'bad'], 'no-account': ['❌ no such account', 'bad'], 'banned': ['⛔ banned', 'bad'], 'banned-device': ['⛔ banned device', 'bad'],
+    'locked-out': ['🔒 locked out', 'bad'], 'reserved-name': ['🚨 tried to sign up as the admin name', 'bad'], 'name-taken': ['name already taken', 'warn'],
+    'admin-login-ok': ['🛡️ admin logged in', 'ok'], 'admin-held': ['🚨 admin login waiting for you', 'bad'], 'admin-allowed': ['✅ you allowed it', 'ok'], 'admin-denied': ['🚫 you denied it', 'warn'],
+    'admin-blocked-offline': ['🚨 blocked (admin was offline)', 'bad'], 'admin-timed-out': ['⌛ admin login timed out', 'warn'], 'resume-rejected': ['session rejected', 'warn'], 'admin-no-device': ['no device id', 'warn']
+  };
+  let logOnlyAdmin = false;
+  function tabLog(c) {
+    const b = box('Access log', 'Every login and sign-up attempt. Red = someone touched the admin account.');
+    b.appendChild(rowOf(mk('span', 'settings-label', 'Only admin-account attempts'), toggleEl(logOnlyAdmin, (v) => { logOnlyAdmin = v; renderAdmin(); })));
+    c.appendChild(b);
+    const items = ADM.access.filter((e) => !logOnlyAdmin || e.name.toLowerCase() === adminName.toLowerCase());
+    if (!items.length) c.appendChild(mk('div', 'settings-desc', 'Nothing yet.'));
+    items.forEach((e) => {
+      const isAdm = e.name.toLowerCase() === adminName.toLowerCase();
+      const [label, kind] = RESULT[e.result] || [e.result, 'warn'];
+      const r = mk('div', 'log-row ' + kind + (isAdm ? ' admin' : ''));
+      r.appendChild(mk('div', 'log-top', `${e.name || '(none)'}  -  ${label}`));
+      r.appendChild(mk('div', 'log-sub', `${fmtDT(e.ts)} - ${e.kind} - ${e.ip} - ${e.ua}${e.dev ? ' - dev ' + e.dev : ''}`));
+      c.appendChild(r);
+    });
+  }
+
+  /* ---------------- group customization ---------------- */
+  const PRESETS = {
+    'Frutiger Aero': { groupName: 'The group of {n} idiots', loginTitle: 'Retro SMS', bg: { mode: 'preset', preset: 'frutiger' }, headerC1: '#6d9ed9', headerC2: '#163563', bubbleStyle: 'glossy', font: 'system', orbs: true, soundPack: 'retro' },
+    'Y2K Pop': { groupName: '{n} Y2K Idiots 💿', loginTitle: 'Y2K Chat', bg: { mode: 'preset', preset: 'y2k' }, headerC1: '#ff6fd8', headerC2: '#3813c2', bubbleStyle: 'glossy', font: 'comic', orbs: true, soundPack: 'silly' },
+    'Dark Chaos': { groupName: '{n} souls remain 💀', loginTitle: 'Dark Chat', bg: { mode: 'preset', preset: 'night' }, headerC1: '#3a3a3a', headerC2: '#050505', bubbleStyle: 'flat', font: 'mono', orbs: false, soundPack: 'arcade' },
+    'Minimal': { groupName: '{n} people', loginTitle: 'Chat', bg: { mode: 'gradient', c1: '#ffffff', c2: '#e5e7eb' }, headerC1: '#64748b', headerC2: '#334155', bubbleStyle: 'flat', font: 'rounded', orbs: false, soundPack: 'retro' },
+    'Arcade': { groupName: 'Player count: {n}', loginTitle: 'ARCADE', bg: { mode: 'gradient', c1: '#1b1f4b', c2: '#6a11cb' }, headerC1: '#ffcc00', headerC2: '#cc6600', bubbleStyle: 'pixel', font: 'mono', orbs: false, soundPack: 'arcade' }
+  };
+  function tabGroup(c) {
+    const f = {}; // field getters
+    const sec = (t, d) => { const b = box(t, d); c.appendChild(b); return b; };
+    let b = sec('Quick presets', 'One tap fills the form below. You still need to press Save.');
+    const pr = mk('div', 'adm-row wrap'); Object.keys(PRESETS).forEach((k) => pr.appendChild(abtn(k, () => { A('settings', { patch: PRESETS[k] }); toast('Preset applied for everyone: ' + k); }))); b.appendChild(pr);
+
+    b = sec('Names & text', 'Use {n} where the number of idiots should appear.');
+    f.groupName = inputEl(GS.groupName); f.loginTitle = inputEl(GS.loginTitle); f.welcome = inputEl(GS.welcome, 'Pinned welcome message (optional)');
+    b.append(labeled('Chat title', f.groupName), labeled('Login screen title', f.loginTitle), labeled('Welcome message', f.welcome));
+
+    b = sec('Look');
+    f.bgMode = selectEl([['preset', 'Preset'], ['gradient', 'Two-color gradient'], ['image', 'My image']], GS.bg.mode);
+    f.bgPreset = selectEl(Object.keys(BG_PRESETS).map((k) => [k, k]), GS.bg.preset || 'frutiger');
+    f.c1 = inputEl(GS.bg.c1, '', 'color'); f.c2 = inputEl(GS.bg.c2, '', 'color');
+    let img = GS.bg.image || '';
+    const imgIn = mk('input'); imgIn.type = 'file'; imgIn.accept = 'image/*';
+    imgIn.onchange = () => { const file = imgIn.files && imgIn.files[0]; if (!file) return; downscale(file, 900, 0.55).then((d) => { img = d; f.bgMode.value = 'image'; toast('Image ready. Press Save.'); }).catch(() => toast('Bad image')); };
+    b.append(labeled('Background type', f.bgMode), labeled('Preset', f.bgPreset), labeled('Gradient top', f.c1), labeled('Gradient bottom', f.c2), labeled('Upload background image', imgIn));
+    f.hc1 = inputEl(GS.headerC1, '', 'color'); f.hc2 = inputEl(GS.headerC2, '', 'color');
+    f.bubble = selectEl([['glossy', 'Glossy (Frutiger)'], ['flat', 'Flat'], ['pixel', 'Pixel']], GS.bubbleStyle);
+    f.font = selectEl([['system', 'System'], ['comic', 'Comic'], ['mono', 'Monospace'], ['serif', 'Serif'], ['rounded', 'Rounded']], GS.font);
+    f.sound = selectEl([['retro', 'Retro'], ['arcade', 'Arcade'], ['silly', 'Silly']], GS.soundPack);
+    b.append(labeled('Header color top', f.hc1), labeled('Header color bottom', f.hc2), labeled('Bubble style', f.bubble), labeled('Font', f.font), labeled('Sound pack', f.sound));
+    f.orbs = GS.orbs; b.appendChild(rowOf(mk('span', 'settings-label', 'Floating orbs'), toggleEl(GS.orbs, (v) => { f.orbs = v; })));
+    f.crown = GS.showCrown; b.appendChild(rowOf(mk('span', 'settings-label', 'Show 👑 next to admin name'), toggleEl(GS.showCrown, (v) => { f.crown = v; })));
+    f.stickers = inputEl(GS.stickers, 'Comma separated emojis');
+    b.appendChild(labeled('Sticker emojis (comma separated)', f.stickers));
+
+    b = sec('Rules & thresholds');
+    f.bomb = inputEl(GS.bombVotes, '', 'number'); f.clear = inputEl(GS.clearPercent, '', 'number'); f.gv = inputEl(GS.gameVotes, '', 'number'); f.cd = inputEl(GS.fxCooldown, '', 'number'); f.bore = inputEl(GS.boredomMins, '', 'number');
+    b.append(labeled('Votes to votebomb a message', f.bomb), labeled('Voteclear % of online users', f.clear), labeled('Votes to start a minigame', f.gv), labeled('Effect cooldown (seconds)', f.cd), labeled('Boredom detector: idle minutes (0 = off)', f.bore));
+    f.boreReal = GS.boredomReal; b.appendChild(rowOf(mk('span', 'settings-label', 'Boredom bombs can be real (delete messages)'), toggleEl(GS.boredomReal, (v) => { f.boreReal = v; })));
+    f.chaosOn = GS.chaosOn; b.appendChild(rowOf(mk('span', 'settings-label', 'Chaos menu enabled'), toggleEl(GS.chaosOn, (v) => { f.chaosOn = v; })));
+    f.approval = GS.approval; b.appendChild(rowOf(mk('span', 'settings-label', 'Approval needed to join'), toggleEl(GS.approval, (v) => { f.approval = v; })));
+
+    b = sec('Turn things off', 'Ticked = disabled for everyone.');
+    const gl = mk('div', 'adm-row wrap'); f.dg = new Set(GS.disabledGames || []);
+    ['chess', 'tetris', 'megaworm', 'shooter', 'hotpotato'].forEach((g) => gl.appendChild(chk(g, f.dg.has(g), (v) => { v ? f.dg.add(g) : f.dg.delete(g); })));
+    b.append(mk('div', 'settings-desc', 'Games'), gl);
+    const el2 = mk('div', 'adm-row wrap'); f.dfx = new Set(GS.disabledFx || []);
+    ['shake', 'confetti', 'flip', 'flash', 'spin', 'rain', 'poke'].forEach((g) => el2.appendChild(chk(g, f.dfx.has(g), (v) => { v ? f.dfx.add(g) : f.dfx.delete(g); })));
+    b.append(mk('div', 'settings-desc', 'Effects'), el2);
+
+    const save = abtn('💾 Save & apply to everyone', () => {
+      A('settings', { patch: {
+        groupName: f.groupName.value, loginTitle: f.loginTitle.value, welcome: f.welcome.value, approval: f.approval, showCrown: f.crown, orbs: f.orbs, chaosOn: f.chaosOn,
+        bg: { mode: f.bgMode.value, preset: f.bgPreset.value, c1: f.c1.value, c2: f.c2.value, image: img }, headerC1: f.hc1.value, headerC2: f.hc2.value,
+        bubbleStyle: f.bubble.value, font: f.font.value, soundPack: f.sound.value, stickers: f.stickers.value,
+        bombVotes: +f.bomb.value, clearPercent: +f.clear.value, gameVotes: +f.gv.value, fxCooldown: +f.cd.value, boredomMins: +f.bore.value, boredomReal: f.boreReal,
+        disabledGames: [...f.dg], disabledFx: [...f.dfx]
+      } });
+      toast('✅ Saved for everyone');
+    }, 'glossy-blue-btn');
+    save.classList.add('adm-save'); c.appendChild(save);
+  }
+  function chk(label, on, fn) { const l = mk('label', 'adm-chk'); const i = mk('input'); i.type = 'checkbox'; i.checked = on; i.onchange = () => fn(i.checked); l.append(i, mk('span', '', ' ' + label)); return l; }
+
+  /* ---------------- chaos ---------------- */
+  const PERM = [['railgun', '🔫 Railgun', 'Vaporizes messages. Pick everyone or one person.'], ['doomsday', '☄️ Doomsday', '10 second countdown, then the whole chat is wiped.'], ['thanos', '🫰 Thanos snap', 'Half of all messages turn to dust.'], ['blackhole', '🕳️ Black hole', 'Swallows the entire chat.'], ['bombs', '💣 Bombs', 'Bombs appear on messages. Tap to defuse, the rest explode.']];
+  const TEMP = [['roulette', '🎰 Chaos roulette'], ['clown', '🤡 Clown mode'], ['curse', '🔮 Text curse'], ['scramble', '🎭 Name scramble'], ['anon', '🕶️ Anonymous mode'], ['typo', '⌨️ Typo gremlin'], ['catwalk', '🐈 Cat walk'], ['soap', '🫧 Soap bubbles'], ['ballpit', '🔴 Ball pit'], ['disco', '🪩 Disco'], ['giant', '🔎 Giant text'], ['tiny', '🔬 Tiny text'], ['slippery', '🧈 Slippery chat'], ['zerog', '🚀 Zero gravity'], ['bsod', '💙 Fake blue screen'], ['sheep', '🐑 Sheep stampede'], ['wormattack', '🪱 Megaworm attacks chat'], ['earthquake', '🌋 Earthquake'], ['lightning', '⚡ Lightning strike'], ['ufo', '🛸 UFO abduction']];
+  let chaosTarget = 'all', curseStyle = 'random', realDoom = true, realBombs = true, bombN = 5, sudden = true;
+  function tabChaos(c) {
+    if (!GS.chaosOn) c.appendChild(mk('div', 'adm-warn', 'Chaos is switched off in the Group tab.'));
+    const b0 = box('Options');
+    const tg = selectEl([['all', 'Everyone']].concat(userNames().map((n) => [n, n])), chaosTarget); tg.onchange = () => { chaosTarget = tg.value; };
+    const cs = selectEl([['random', 'Random'], ['pirate', 'Pirate'], ['uwu', 'UwU'], ['caps', 'ALL CAPS'], ['reverse', 'Reversed'], ['emoji', 'Emoji'], ['shakespeare', 'Shakespeare']], curseStyle); cs.onchange = () => { curseStyle = cs.value; };
+    const bn = inputEl(bombN, '', 'number'); bn.onchange = () => { bombN = Math.max(1, Math.min(10, +bn.value || 5)); };
+    b0.append(labeled('Target (railgun, curse, lightning, UFO)', tg), labeled('Curse style', cs), labeled('Number of bombs', bn));
+    b0.appendChild(rowOf(mk('span', 'settings-label', '🤫 Sudden mode: no warning, instant kaboom'), toggleEl(sudden, (v) => { sudden = v; })));
+    b0.appendChild(rowOf(mk('span', 'settings-label', 'Doomsday is real (wipes chat)'), toggleEl(realDoom, (v) => { realDoom = v; })));
+    b0.appendChild(rowOf(mk('span', 'settings-label', 'Bombs are real (delete messages)'), toggleEl(realBombs, (v) => { realBombs = v; })));
+    c.appendChild(b0);
+
+    const bp = box('☠️ Permanent chaos', 'These really delete messages. They do not come back.');
+    PERM.forEach(([k, label, d]) => {
+      const real = k === 'doomsday' ? realDoom : k === 'bombs' ? realBombs : true;
+      const who = k === 'railgun' ? (chaosTarget === 'all' ? 'EVERYONE' : chaosTarget) : '';
+      const go = () => A('chaos', { kind: k, target: k === 'railgun' ? chaosTarget : '', opts: { real, n: bombN, sudden } });
+      const btn = abtn(label, () => { if (!real) return go(); confirmBox(`${label}${who ? ' on ' + who : ''}: ${d} This is permanent.`, 'Do it', go, '☠️ Permanent'); }, 'glossy-red-btn');
+      bp.appendChild(rowOf(btn, mk('span', 'adm-desc', d)));
+    });
+    c.appendChild(bp);
+
+    const bt = box('🎪 Temporary chaos', 'Harmless and fun. Nothing gets deleted.');
+    const grid = mk('div', 'adm-grid');
+    TEMP.forEach(([k, label]) => grid.appendChild(abtn(label, () => A('chaos', { kind: k, target: chaosTarget === 'all' ? '' : chaosTarget, opts: { style: curseStyle } }))));
+    bt.appendChild(grid); c.appendChild(bt);
+    const act = fxActive.filter((x) => x.left > 0);
+    if (act.length) c.appendChild(box('Running now', act.map((x) => `${x.kind} (${x.left}s)`).join(', ')));
+  }
+
+  /* ---------------- tools ---------------- */
+  let toolGame = 'chess', toolFx = 'shake', toolTarget = '';
+  function tabTools(c) {
+    let b = box('Cleanup');
+    b.appendChild(rowOf(abtn('🧹 Wipe the chat', () => confirmBox('Wipe all messages and drawings?', 'Wipe', () => A('wipeChat')), 'glossy-red-btn'), abtn('🖍️ Wipe drawings', () => confirmBox('Erase every drawing?', 'Erase', () => A('wipeDraw')), 'glossy-red-btn')));
+    b.appendChild(rowOf(abtn('Cancel open votes', () => A('cancelVote'))));
+    c.appendChild(b);
+
+    b = box('Games', 'Force-start any game and pick who plays. Chess uses the first two.');
+    const gs = selectEl([['chess', 'Chess'], ['tetris', 'Tetris'], ['megaworm', 'Megaworm'], ['shooter', 'Shooter'], ['hotpotato', 'Hot potato']], toolGame); gs.onchange = () => { toolGame = gs.value; };
+    b.appendChild(labeled('Game', gs));
+    const picks = new Set(ADM.users.filter((u) => u.online && u.status === 'active').map((u) => u.name));
+    const pl = mk('div', 'adm-row wrap');
+    ADM.users.filter((u) => u.online && u.status === 'active').forEach((u) => pl.appendChild(chk(u.name, true, (v) => { v ? picks.add(u.name) : picks.delete(u.name); })));
+    b.appendChild(pl);
+    b.appendChild(rowOf(abtn('▶️ Start game', () => A('forceGame', { game: toolGame, players: [...picks] }), 'glossy-blue-btn'), abtn('⏹️ End game', () => A('endGame'))));
+    c.appendChild(b);
+
+    b = box('Fire an effect', 'No cooldown for you.');
+    const fs = selectEl([['shake', 'Nudge'], ['confetti', 'Confetti'], ['flip', 'Flip'], ['flash', 'Flashbang'], ['spin', 'Spin'], ['rain', 'Emoji rain'], ['poke', 'Poke']], toolFx); fs.onchange = () => { toolFx = fs.value; };
+    const ts = selectEl([['', 'Everyone']].concat(userNames().map((n) => [n, n])), toolTarget); ts.onchange = () => { toolTarget = ts.value; };
+    b.append(labeled('Effect', fs), labeled('At', ts), rowOf(abtn('🚀 Fire', () => A('fxForce', { kind: toolFx, target: toolTarget }), 'glossy-blue-btn')));
+    c.appendChild(b);
+
+    b = box('Your admin sessions', 'Devices currently logged in as admin.');
+    ADM.sessions.forEach((s) => b.appendChild(rowOf(mk('span', 'adm-line', `${s.ua} - ${s.ip}${s.me ? ' (this device)' : ''}`), s.me ? null : abtn('Kick', () => A('kickSession', { sid: s.sid }), 'glossy-red-btn'))));
+    b.appendChild(rowOf(abtn('✅ Trust this device', () => A('trustThis'))));
+    b.appendChild(mk('div', 'settings-desc', ADM.discord ? '📲 Phone pings (Discord) are ON.' : '📲 Phone pings are OFF. Add a DISCORD_WEBHOOK variable in Render to get alerts on your phone when the app is closed.'));
+    c.appendChild(b);
+  }
+
+  /* ---------------- alerts ---------------- */
+  const shownSignups = new Set();
+  function onAdmAlert(m) {
+    if (m.type === 'signup') { sound('chime'); vibrate([100, 60, 100]); addSignupCard(m.name, m.ua); }
+    else if (m.type === 'adminLogin') { syncIntruder(); }
+  }
+  function addSignupCard(name, ua) {
+    if (shownSignups.has(name)) return; shownSignups.add(name);
+    const wrap = $('admAlertWrap'), card = mk('div', 'adm-alert');
+    card.appendChild(mk('div', 'adm-alert-title', `🔔 ${name} wants to join`)); card.appendChild(mk('div', 'adm-alert-sub', ua || ''));
+    const done = () => { card.remove(); shownSignups.delete(name); };
+    const r = mk('div', 'adm-row');
+    r.append(abtn('Approve', () => { A('approve', { name }); done(); }, 'glossy-blue-btn'), abtn('Reject', () => { A('reject', { name }); done(); }), abtn('Ban', () => { A('ban', { name }); done(); }, 'glossy-red-btn'), abtn('✕', done));
+    card.appendChild(r); wrap.appendChild(card);
+  }
+  function syncSignupAlerts() {
+    document.querySelectorAll('.adm-alert').forEach((c) => { const t = c.firstChild.textContent; const nm = t.replace('🔔 ', '').replace(' wants to join', ''); if (!ADM.users.some((u) => u.name === nm && u.status === 'pending')) { c.remove(); shownSignups.delete(nm); } });
+  }
+  let alarmT = null;
+  function syncIntruder() {
+    const s = $('intruderScreen');
+    const h = ADM && ADM.holds[0];
+    if (!h) { s.hidden = true; s.innerHTML = ''; clearInterval(alarmT); alarmT = null; return; }
+    if (!s.hidden && s.dataset.id === h.id) return;
+    s.hidden = false; s.dataset.id = h.id; s.innerHTML = '';
+    const card = mk('div', 'intruder-card');
+    card.appendChild(mk('div', 'intruder-icon', '🚨'));
+    card.appendChild(mk('div', 'intruder-title', 'Someone is logging into your admin account!'));
+    card.appendChild(mk('div', 'intruder-text', `${h.ua}\nIP ${h.ip}\n${fmtDT(h.ts)}\n\nIs this you on a new device?`));
+    const r = mk('div', 'intruder-btns');
+    r.append(abtn('✅ Allow', () => A('holdDecide', { id: h.id, allow: true }), 'glossy-blue-btn'), abtn('🚫 Deny', () => A('holdDecide', { id: h.id, allow: false }), 'glossy-red-btn'), abtn('Deny + block device', () => A('holdDecide', { id: h.id, allow: false, block: true }), 'glossy-red-btn'));
+    card.appendChild(r); s.appendChild(card);
+    clearInterval(alarmT); sound('boom'); vibrate([300, 100, 300]);
+    alarmT = setInterval(() => { sound('turn'); vibrate(200); }, 1500);
+  }
+
+  /* =====================================================================
+     EXT CHAOS: all destruction and temporary visual chaos
+     ===================================================================== */
+  const fxLayer = () => $('fxLayer');
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function fxEl(cls, html, ms, parent) {
+    const e = mk('div', cls); if (html != null) e.innerHTML = html;
+    (parent || fxLayer()).appendChild(e);
+    if (ms) setTimeout(() => e.remove(), ms);
+    return e;
+  }
+  const nodeOf = (id) => nodes.get(id);
+  const ID_NODES = (ids) => (ids || []).map((id) => [id, nodeOf(id)]).filter((p) => p[1] && p[1].parentNode);
+  const vh = () => window.innerHeight;
+
+  function dustNode(n) {
+    if (!n || n.classList.contains('dusting')) return;
+    const r = n.getBoundingClientRect();
+    n.classList.add('dusting');
+    for (let i = 0; i < 14; i++) {
+      const p = fxEl('dust-p', null, 1600);
+      p.style.left = rnd(r.left, r.right) + 'px'; p.style.top = rnd(r.top, r.bottom) + 'px';
+      p.style.setProperty('--dx', rnd(40, 160) + 'px'); p.style.setProperty('--dy', rnd(-90, 30) + 'px');
+      p.style.animationDelay = rnd(0, 0.35) + 's';
+    }
+  }
+
+  function onPurge(m) {
+    if (m.fx === 'bomb') bombsClear();
+    (m.ids || []).forEach((id) => {
+      const n = nodes.get(id);
+      const kill = () => { if (n && n.parentNode) n.remove(); msgData.delete(id); nodes.delete(id); };
+      if (!n) { msgData.delete(id); return; }
+      if (m.fx === 'bomb') { bombsClear(); explode(n); setTimeout(kill, 450); }
+      else if (m.fx === 'dust') { dustNode(n); setTimeout(kill, 700); }
+      else kill();
+    });
+    setTimeout(() => { queueLayout(); recomputeDrawMax(); }, 800);
+  }
+
+  /* ---------------- dispatcher ---------------- */
+  function onChaos(m) {
+    ({ roulette, railgun, doomsday, thanos, blackhole, bombs: bombsStart, earthquake, sheep, bsod, lightning, ufo, wormattack: wormAttack })[m.kind]?.(m);
+  }
+
+  /* ---------------- roulette ---------------- */
+  const ROUL_EMO = ['🤡', '🔫', '☄️', '🫰', '🕳️', '💣', '🐑', '🛸', '⚡', '🌋', '🪩', '🐈', '🫧', '🔴', '🪱', '💙'];
+  function roulette(m) {
+    sound('bleep');
+    const wrap = fxEl('roulette-box', '<div class="roul-title">🎰 CHAOS ROULETTE</div><div class="roul-reel">🎲</div><div class="roul-pick"></div>', 4200);
+    const reel = wrap.querySelector('.roul-reel'); let i = 0;
+    const t = setInterval(() => { reel.textContent = ROUL_EMO[i++ % ROUL_EMO.length]; sound('pop'); }, 110);
+    setTimeout(() => { clearInterval(t); const label = { zerog: 'zero gravity', wormattack: 'megaworm attack', bsod: 'blue screen', anon: 'anonymous mode', ballpit: 'ball pit' }[m.pick] || m.pick; reel.textContent = '🎯'; wrap.querySelector('.roul-pick').textContent = label.toUpperCase() + '!'; sound('coin'); }, 2150);
+  }
+
+  /* ---------------- railgun ---------------- */
+  function railgun(m) {
+    const who = m.all ? 'EVERYTHING' : m.target.toUpperCase();
+    let warn = null;
+    if (!m.sudden) {
+      warn = fxEl('chaos-banner red', `🔫 RAILGUN CHARGING<br><small>target: ${who}</small>`, 3300);
+      sound('air');
+      document.body.classList.add('cx-quake'); setTimeout(() => document.body.classList.remove('cx-quake'), 1100);
+    }
+    setTimeout(() => {
+      if (warn) warn.remove(); sound('boom'); vibrate([200, 80, 300]);
+      const beam = fxEl('rg-beam', null, 2400);
+      fxEl('rg-flash', null, 500);
+      const dur = m.sudden ? 650 : 1900;
+      ID_NODES(m.ids).forEach(([id, n]) => {
+        const r = n.getBoundingClientRect();
+        const delay = Math.max(0, Math.min(1, r.top / vh())) * dur;
+        setTimeout(() => dustNode(n), delay);
+      });
+      beam.style.animationDuration = dur + 'ms';
+    }, m.sudden ? 0 : 1300);
+  }
+
+  /* ---------------- doomsday ---------------- */
+  function doomsday(m) {
+    if (m.sudden || !m.secs) { fxEl('rg-flash white', null, 1200); sound('boom'); vibrate([300, 100, 300]); document.body.classList.add('cx-quake-big'); setTimeout(() => document.body.classList.remove('cx-quake-big'), 700); for (let i = 0; i < 10; i++) { const met = fxEl('meteor', '☄️', 1000); met.style.left = rnd(0, 100) + 'vw'; met.style.animationDuration = rnd(0.4, 0.8) + 's'; } if (!m.real) toast('🤡 ...just kidding.'); return; }
+    const secs = m.secs || 10;
+    const ov = fxEl('doom-overlay', `<div class="doom-title">☄️ DOOMSDAY ☄️</div><div class="doom-count">${secs}</div><div class="doom-sub">${m.real ? 'EVERYTHING WILL BE WIPED' : 'maybe...'}</div>`);
+    document.body.classList.add('cx-quake');
+    let n = secs; const cnt = ov.querySelector('.doom-count');
+    const t = setInterval(() => {
+      n--; sound('turn'); vibrate(120);
+      if (n > 0) { cnt.textContent = n; for (let i = 0; i < 3; i++) { const met = fxEl('meteor', '☄️', 1800); met.style.left = rnd(0, 100) + 'vw'; met.style.animationDuration = rnd(0.7, 1.4) + 's'; } }
+      else {
+        clearInterval(t); cnt.textContent = '💥'; sound('boom'); sound('boom');
+        fxEl('rg-flash white', null, 1200);
+        setTimeout(() => { document.body.classList.remove('cx-quake'); ov.remove(); if (!m.real) toast('🤡 ...just kidding. Nothing happened.'); }, 1000);
+      }
+    }, 1000);
+  }
+
+  /* ---------------- thanos ---------------- */
+  function thanos(m) {
+    if (!m.sudden) { fxEl('chaos-banner gold', '🫰<br><small>I am inevitable.</small>', 2800); sound('air'); }
+    else sound('boom');
+    ID_NODES(m.ids).forEach(([id, n]) => setTimeout(() => dustNode(n), m.sudden ? Math.random() * 700 : 1200 + Math.random() * 3600));
+  }
+
+  /* ---------------- black hole ---------------- */
+  function blackhole(m) {
+    sound(m.sudden ? 'boom' : 'air');
+    const hole = fxEl('blackhole', null, 7000);
+    if (m.sudden) hole.style.animationDuration = '1.6s';
+    const cx = window.innerWidth / 2, cy = vh() / 2;
+    setTimeout(() => {
+      ID_NODES(m.ids).forEach(([id, n]) => {
+        const r = n.getBoundingClientRect();
+        n.style.setProperty('--bx', (cx - (r.left + r.width / 2)) + 'px'); n.style.setProperty('--by', (cy - (r.top + r.height / 2)) + 'px');
+        n.style.animationDelay = rnd(0, 1.5) + 's'; n.classList.add('sucked');
+      });
+    }, m.sudden ? 100 : 1200);
+    setTimeout(() => { hole.classList.add('collapse'); sound('boom'); }, m.sudden ? 1700 : 5800);
+  }
+
+  /* ---------------- bombs ---------------- */
+  let bombTimer = null;
+  function bombsStart(m) {
+    bombsClear();
+    let s = m.secs;
+    if (!m.sudden) { const ban = fxEl('bomb-banner', `💣 TAP THE BOMBS! <span id="bombSecs">${m.secs}</span>s`); ban.id = 'bombBanner'; }
+    bombTimer = setInterval(() => { s--; const e = $('bombSecs'); if (e) e.textContent = Math.max(0, s); sound('bleep'); vibrate(40); if (s <= 0) clearInterval(bombTimer); }, 1000);
+    ID_NODES(m.ids).forEach(([id, n]) => {
+      n.classList.add('has-bomb');
+      const b = mk('button', 'live-bomb', '💣'); b.type = 'button'; b.dataset.bomb = id;
+      const tap = (e) => { e.stopPropagation(); e.preventDefault(); wsSend({ t: 'defuse', id }); };
+      b.addEventListener('pointerdown', tap);
+      n.appendChild(b);
+    });
+    sound('boom');
+  }
+  function bombsClear() {
+    clearInterval(bombTimer); const b = $('bombBanner'); if (b) b.remove();
+    document.querySelectorAll('.live-bomb').forEach((e) => e.remove());
+    document.querySelectorAll('.has-bomb').forEach((e) => e.classList.remove('has-bomb'));
+  }
+  function onDefused(m) {
+    const n = nodes.get(m.id); if (n) { const b = n.querySelector('.live-bomb'); if (b) b.remove(); n.classList.remove('has-bomb'); n.classList.add('defused'); setTimeout(() => n.classList.remove('defused'), 1200); }
+    toast(`🧯 ${m.by} defused a bomb!`, 'coin');
+  }
+
+  /* ---------------- instant visuals ---------------- */
+  function earthquake() {
+    document.body.classList.add('cx-quake-big'); sound('boom'); vibrate([300, 100, 300, 100, 300]);
+    fxEl('chaos-banner brown', '🌋 EARTHQUAKE!', 2500);
+    setTimeout(() => document.body.classList.remove('cx-quake-big'), 4000);
+  }
+  function sheep() {
+    toast('🐑 BAAAAA', 'bleep');
+    for (let i = 0; i < 16; i++) {
+      const s = fxEl('sheep', '🐑', 7000); s.style.top = rnd(8, 88) + 'vh'; s.style.animationDelay = rnd(0, 2.5) + 's'; s.style.fontSize = rnd(30, 60) + 'px';
+    }
+  }
+  function bsod() {
+    const o = fxEl('bsod', `<div class="bsod-face">:(</div><div>Your chat ran into a problem and needs to restart.</div><div class="bsod-pct">0% complete</div><div class="bsod-small">Stop code: IDIOT_OVERFLOW_0x00000420<br>(Just kidding. Tap anywhere to continue.)</div>`);
+    o.style.pointerEvents = 'auto';
+    let p = 0; const t = setInterval(() => { p = Math.min(100, p + Math.floor(rnd(3, 14))); const e = o.querySelector('.bsod-pct'); if (e) e.textContent = p + '% complete'; if (p >= 100) clearInterval(t); }, 350);
+    const close = () => { clearInterval(t); o.remove(); };
+    o.addEventListener('click', close); setTimeout(close, 9000);
+  }
+  function lightning(m) {
+    const n = nodeOf(m.id);
+    fxEl('rg-flash white', null, 700); sound('boom'); vibrate(250);
+    toast(`⚡ ${m.target} was struck by lightning!`);
+    if (n) {
+      const r = n.getBoundingClientRect();
+      const bolt = fxEl('bolt', '⚡', 900); bolt.style.left = (r.left + r.width / 2 - 30) + 'px'; bolt.style.top = (r.top - 40) + 'px';
+      n.classList.add('charred'); setTimeout(() => n.classList.remove('charred'), 6000);
+    }
+  }
+  function ufo(m) {
+    const n = nodeOf(m.id);
+    toast(`🛸 ${m.target} is being abducted!`, 'air');
+    const u = fxEl('ufo', '🛸', 4200); const beam = fxEl('ufo-beam', null, 4200);
+    if (n) {
+      const r = n.getBoundingClientRect();
+      u.style.left = (r.left + r.width / 2 - 30) + 'px'; beam.style.left = (r.left + r.width / 2 - 40) + 'px'; beam.style.top = (Math.max(30, r.top - 120)) + 'px';
+      u.style.top = Math.max(0, r.top - 150) + 'px';
+      n.classList.add('abducted'); setTimeout(() => n.classList.remove('abducted'), 4200);
+    }
+  }
+  function wormAttack(m) {
+    toast('🪱 THE MEGAWORM ATTACKS!', 'boom');
+    const w = fxEl('worm-run', '🪱', 4800);
+    document.body.classList.add('cx-quake'); setTimeout(() => document.body.classList.remove('cx-quake'), 1800);
+    ID_NODES(m.ids).forEach(([id, n]) => {
+      const r = n.getBoundingClientRect();
+      const delay = Math.max(0, Math.min(1, 1 - r.top / vh())) * 3000;
+      setTimeout(() => { n.classList.add('chomped'); setTimeout(() => n.classList.remove('chomped'), 2500); }, delay);
+    });
+  }
+
+  /* ---------------- timed layers ---------------- */
+  let soapT = null, ballRaf = null, balls = [], catEl = null, discoEl = null;
+  function startSoap() {
+    soapT = setInterval(() => {
+      const b = fxEl('soap', null, 9000); const s = rnd(30, 90);
+      b.style.width = b.style.height = s + 'px'; b.style.left = rnd(0, 92) + 'vw'; b.style.animationDuration = rnd(5, 9) + 's';
+      b.style.pointerEvents = 'auto';
+      b.addEventListener('pointerdown', () => { b.classList.add('popped'); sound('pop'); setTimeout(() => b.remove(), 200); });
+    }, 450);
+  }
+  function stopSoap() { clearInterval(soapT); document.querySelectorAll('.soap').forEach((e) => e.remove()); }
+
+  function startBallpit() {
+    const cv = mk('canvas', 'ballpit'); fxLayer().appendChild(cv);
+    const W = cv.width = window.innerWidth, H = cv.height = window.innerHeight, c = cv.getContext('2d');
+    balls = []; const colors = ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#a855f7', '#f97316'];
+    let spawned = 0;
+    const spawn = setInterval(() => { if (spawned++ > 70) return clearInterval(spawn); balls.push({ x: rnd(20, W - 20), y: -20, vx: rnd(-2, 2), vy: 0, r: rnd(14, 24), c: colors[spawned % colors.length] }); }, 90);
+    cv._spawn = spawn;
+    const step = () => {
+      c.clearRect(0, 0, W, H);
+      balls.forEach((b) => {
+        b.vy += 0.5; b.x += b.vx; b.y += b.vy;
+        if (b.y + b.r > H) { b.y = H - b.r; b.vy *= -0.55; b.vx *= 0.98; }
+        if (b.x - b.r < 0) { b.x = b.r; b.vx *= -0.8; } if (b.x + b.r > W) { b.x = W - b.r; b.vx *= -0.8; }
+      });
+      for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
+        const a = balls[i], b = balls[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, min = a.r + b.r;
+        if (d < min) { const o = (min - d) / 2, nx = dx / d, ny = dy / d; a.x -= nx * o; a.y -= ny * o; b.x += nx * o; b.y += ny * o; const t = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny; if (t > 0) { a.vx -= t * nx * 0.5; a.vy -= t * ny * 0.5; b.vx += t * nx * 0.5; b.vy += t * ny * 0.5; } }
+      }
+      balls.forEach((b) => { c.beginPath(); c.arc(b.x, b.y, b.r, 0, 7); c.fillStyle = b.c; c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,.55)'; c.stroke(); });
+      ballRaf = requestAnimationFrame(step);
+    };
+    step();
+  }
+  function stopBallpit() { cancelAnimationFrame(ballRaf); document.querySelectorAll('.ballpit').forEach((e) => { clearInterval(e._spawn); e.remove(); }); balls = []; }
+
+  function startCat() { catEl = fxEl('cat-walk', '🐈'); toast('🐈 A cat is walking across your chat', 'bleep'); }
+  function stopCat() { if (catEl) catEl.remove(); catEl = null; }
+  function startDisco() { discoEl = fxEl('disco-lights', '<i></i><i></i><i></i><i></i>'); }
+  function stopDisco() { if (discoEl) discoEl.remove(); discoEl = null; }
+
+
+
+  window.addEventListener('DOMContentLoaded', () => {
+    bind(); initDrawLayer(); applyTheme(); applyToggles();
+    $('authHint').textContent = 'Connecting...';
+    connect();
+  });
+})();
+
+</script>
+</html>
